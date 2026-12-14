@@ -3,7 +3,7 @@ pytest-cov==7.1.0
 pytest-html==4.2.0
 pytest-xdist==3.8.0
 python-can==4.6.1
-cantools==45.3.0
-black==26.10.1
+cantools==45.3.1
+black==26.12.0
 flake8==7.5.0
 isort==9.0.2
