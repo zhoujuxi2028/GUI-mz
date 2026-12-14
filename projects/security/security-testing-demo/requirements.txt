@@ -30,4 +30,4 @@ pyTenable>=26.10.1
 python-gvm>=27.10.1
 
 # Linting (config in pyproject.toml [tool.ruff])
-ruff==0.17.6
+ruff==0.17.7
