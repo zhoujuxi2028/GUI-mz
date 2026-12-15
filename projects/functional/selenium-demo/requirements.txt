@@ -22,7 +22,7 @@ python-dotenv==1.2.4
 
 # ==================== Video Recording ====================
 opencv-python==5.1.0.95
-pillow==12.3.0
+pillow==13.0.0
 
 # ==================== Code Quality ====================
 pytest-cov==7.1.0
