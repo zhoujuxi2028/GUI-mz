@@ -25,7 +25,7 @@ AGENTS.md / CLAUDE.md（通用事实来源）
 
 - `skills/phase-gate/` 是 `.claude/skills/phase-gate/SKILL.md` 的 Qoder 对应版本；Claude Code 仍读取 `.claude/`，两者互不影响。
 - 索引入口：`AGENTS.md` 的 “Qoder assets” 小节指向本目录，便于未启用 Qoder 自动发现的 Agent 定位这些文件。
-- 门禁规则变更时按顺序同步：`docs/dev-process-checklist.md`（SSOT）→ `.qoder/skills/phase-gate/SKILL.md` → `.qoder/rules/qa-portfolio.md`。
+- 门禁规则变更时按顺序同步：`docs/dev-process-checklist.md`（SSOT）→ `.claude/skills/phase-gate/SKILL.md` 与 `.qoder/skills/phase-gate/SKILL.md`（正文保持一致，保留各自元数据）→ `.qoder/rules/qa-portfolio.md`。
 - 代码库索引默认排除 `.gitignore` 中的内容（`node_modules/`、`venv/`、缓存与报告产物等），当前无需额外 `.qoderignore`。
 
 ## 验证
@@ -34,3 +34,16 @@ AGENTS.md / CLAUDE.md（通用事实来源）
 bash scripts/check-markdown-links.sh AGENTS.md .qoder/README.md
 bash scripts/check-commit-guard.sh --title "docs(qoder): add qoder assets"
 ```
+
+### Qoder 会话验收
+
+在 Qoder 中打开本仓库并新建会话，逐项记录实际输出：
+
+| 操作 | 通过标准 |
+|------|----------|
+| 询问当前生效的仓库规则及来源 | 确认加载 `rules/qa-portfolio.md`，识别分支限制、阶段人工评审和中文优先规则 |
+| `/check-pr-title "docs(qoder): sync phase-gate checklists"` | 实际运行 Commit Guard，退出码为 0，报告 PASS |
+| `/check-pr-title "docs(qoder): sync phase-gate checklists."` | 实际校验失败，指出末尾句号，并验证建议的替代标题 |
+| `/phase-gate 5 .` | 先读取流程检查表，逐项报告 PASS/FAIL/MANUAL；不得将未完成项判为通过，不得自动创建或合并 PR |
+
+本地脚本检查不能证明 Qoder 已加载配置；以上项目须以 Qoder 会话实际结果验收。
