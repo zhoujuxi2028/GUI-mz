@@ -84,9 +84,10 @@ Detect project type from files:
 | 8 | Commit subjects pass Commit Guard | `bash scripts/check-commit-guard.sh` (repo root) |
 | 9 | Lint passes | project lint command |
 | 10 | New dependencies in manifest | cross-check imports vs `package.json` / `requirements.txt` |
-| 11 | No hardcoded paths, secrets, credentials | grep `src/` for `password\|secret\|api_key\|credential` |
+| 11 | No hardcoded paths, secrets, credentials | inspect `src/` for hardcoded paths and `password\|secret\|api_key\|credential`; review matches |
 | 12 | Self-test evidence exists | MANUAL — ask for actual command output, not file existence |
 | 13 | Risk list updated | `docs/project-management/risks.md` |
+| 14 | Config file format follows project conventions | inspect `.properties`, `.env`, `config/*.json` naming, format, and comments |
 
 ## Stage 4 — Testing
 
