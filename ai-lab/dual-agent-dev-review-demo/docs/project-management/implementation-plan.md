@@ -25,7 +25,7 @@
 | `src/shared/password.js` | scrypt 哈希与校验（`timingSafeEqual`） |
 | `src/shared/token.js` | HMAC-SHA256 签发/校验，payload 含 `userId` / `tenantId` / `ver` |
 | `public/index.html`、`public/app.js` | **完整的薄绑定**：登录、列表、筛选、弹窗、行内操作、二次确认；按 architecture.md 第 8 节的函数签名调用 `src/user/ui/*`，不实现业务判断。由编排者交付，Writer 只读（避免"页面绑定归属"与越权白名单冲突） |
-| `.gitignore` | `data/`、`node_modules/`、`reviews/tmp/`；**`reviews/round-*/` 必须入库**（DAR-12 要求成对报告与 commit 可对照） |
+| `.gitignore` | `data/`、`node_modules/`、`reviews/tmp/`；**`reviews/<task>/round-*/` 必须入库**（DAR-12 要求成对报告与 commit 可对照） |
 | `tests/shared/*.test.js` | 共享层用例：原子写、损坏检测、静态文件穿越、token 签发与版本失效（PoC-01 结论）、强制改密拦截 |
 | `scripts/check-coverage.mjs` | 双口径覆盖率门禁：全局 + 关键模块单文件（见 architecture.md 1.1） |
 | `tests/shared/coverage-parser.test.js` | TC-GATE-01 / 02：解析器与判定逻辑单测 |
@@ -109,11 +109,11 @@ export function confirmThen(confirmFn, message, action) {
 | 顺序 | 提交内容 | 说明 |
 |------|---------|------|
 | 1 | `chore: add dual agent demo baseline` | Task 0：package.json、shared、public 全量绑定、门禁脚本、共享层测试 |
-| 2 | `feat(todo): round 1 add todo store` | Task 1，todo 任务第 1 轮 |
-| 3 | `docs: add todo round 1 review reports` | 紧随被审 commit（`reviews/todo/round-1/`），`docs/runs/` 记 base/head |
-| 4 | `feat(user): round 1 add user management` | Task 2，user 任务第 1 轮 |
-| 5 | `docs: add user round 1 review reports` | 紧随被审 commit（`reviews/user/round-1/`） |
-| 6 | `feat(scripts): add review decision gate` | Task 3，第 3 阶段编排者 |
+| 2 | `feat(scripts): add review decision gate` | Task 3，第 3 阶段编排者；必须先于任何轮次落地，否则 round 1 无法决策 |
+| 3 | `feat(todo): round 1 add todo store` | Task 1，todo 任务第 1 轮 |
+| 4 | `docs: add todo round 1 review reports` | 紧随被审 commit（`reviews/todo/round-1/`），`docs/runs/` 记 base/head |
+| 5 | `feat(user): round 1 add user management` | Task 2，user 任务第 1 轮 |
+| 6 | `docs: add user round 1 review reports` | 紧随被审 commit（`reviews/user/round-1/`） |
 | 7 | `fix(user): round 2 address review issues` | 仅当 user round 1 为 FAIL 时存在 |
 | 8 | `docs: add user round 2 review reports` | 复审报告紧随修复 commit |
 | 9 | `ci: add dual agent demo workflow` | 第 4 阶段 CI 接线 |

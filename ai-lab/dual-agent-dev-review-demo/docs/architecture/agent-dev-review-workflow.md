@@ -12,7 +12,7 @@
 | 角色 | 读 | 写 | 执行 | 禁止 |
 |------|----|----|------|------|
 | **Writer** | 本轮 spec、`src/<task>/`、`tests/<task>/`、`src/shared/`（只读）、`public/`（只读，用于对齐导出名）、架构文档 | `src/<task>/`、`tests/<task>/` | `node --test`、覆盖率命令、`git add/commit` | 改 spec、`src/shared/`、`public/`、`package.json`、`docs/`、`review-report.*`、`.github/`；评审自己的代码 |
-| **Reviewer** | spec、代码、测试、架构文档、本轮 diff（代码部分） | 仅 `reviews/round-<N>/review-report.md` 与 `.json` | `node --test`、覆盖率命令 | 改任何源码/测试/配置；读取 Writer 的说明、commit message 或总结 |
+| **Reviewer** | spec、代码、测试、架构文档、本轮 diff（代码部分） | 仅 `reviews/<task>/round-<N>/review-report.md` 与 `.json` | `node --test`、覆盖率命令 | 改任何源码/测试/配置；读取 Writer 的说明、commit message 或总结 |
 | **编排者** | 全部 + git 状态 | `docs/`、`public/`、`package.json`、`scripts/`、`tests/shared/`、`.github/`、基线 commit | `git`、越权校验、决策脚本 | 直接改任务业务代码（`src/<task>/`、`tests/<task>/`）；替 Reviewer 下结论 |
 
 `<task>` ∈ {`user`，`todo`}。共享层 `src/shared/` 与页面绑定 `public/` 均由基线 commit 提供：任何改动都必须由人开新一轮显式授权，Writer 一律只读。
@@ -64,7 +64,7 @@ node --test tests/user/            # Writer / Reviewer 本轮任务测试
 npm test                           # 全量（user + todo）
 npm run test:coverage              # 覆盖率门槛
 git diff --name-only <base>..HEAD  # 越权校验输入
-node scripts/decide.mjs --report reviews/round-2/review-report.json \
+node scripts/decide.mjs --report reviews/user/round-2/review-report.json \
   --spec docs/project-management/task-user-spec.md --diff <base>..<head>
 ```
 
@@ -108,7 +108,7 @@ node scripts/decide.mjs --report reviews/round-2/review-report.json \
 | 字段 | 取值 | 说明 |
 |------|------|------|
 | `conclusion` | `PASS` / `PASS_WITH_NOTES` / `FAIL` | 三态；`PASS_WITH_NOTES` 必须能在 `requirements[].note` 找到依据 |
-| `task` | `user` / `todo` / `design` | 设计阶段审查用 `design`，`round` 从 0 开始 |
+| `task` | `user` / `todo` / `design` | 报告路径 `reviews/<task>/round-<N>/`；`design` 用于设计阶段审查，`round` 从 0 开始 |
 | `requirements[].status` | `PASS` / `FAIL` / `UNCOVERED` | 必须覆盖 spec 全部 R 编号；`UNCOVERED` 表示报告漏报或该需求未被验证，**不可降级** |
 | `issues[].severity` | `blocker` / `major` / `minor` | 三级 |
 | `issues[].requirement` | R 编号 | 必填，用于需求与问题关联 |
@@ -158,7 +158,7 @@ git status --porcelain   # 必须为空（除本轮已提交内容）
 
 - 白名单**只含任务目录**；`review-report.*` 不在白名单内，Writer 一旦改动即越权（报告由编排者单独比对，见第 6 节第 3 步）。
 - `src/shared/`、`public/`、`package.json`、`docs/`、`.github/` 出现在 Writer 轮次的 diff 中即为越权。
-- 越权处理：中止该轮、`git reset --hard <base>` 回滚、在 `docs/runs/<date>-round-<N>.md` 记录，本轮不得进入决策。
+- 越权处理：中止该轮、`git reset --hard <base>` 回滚、在 `docs/runs/<date>-<task>-round-<N>.md` 记录，本轮不得进入决策。
 
 ## 10. Writer prompt 模板
 
