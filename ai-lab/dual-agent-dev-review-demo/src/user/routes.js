@@ -16,6 +16,10 @@ export function buildRoutes({ service, store, secret }) {
     if (!user || user.tokenVersion !== payload.ver) {
       throw new ApiError(401, '登录状态已失效，请重新登录');
     }
+    // 状态校验：禁用/封存必须同时吊销既有会话，否则 token 会绕过状态限制（与 login 文案保持一致）。
+    // 语义区分：版本不匹配 → 401（身份失效）；状态受限 → 403（已认证但不可操作）。
+    if (user.status === 'DISABLED') throw new ApiError(403, '账号已被禁用，无法登录');
+    if (user.status === 'SEALED') throw new ApiError(403, '账号已封存，无法登录');
     return user;
   }
 

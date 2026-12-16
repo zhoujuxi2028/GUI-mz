@@ -150,6 +150,12 @@ test('HTTP：禁用后登录 403 含"禁用"，重置密码使旧 token 失效�
     assert.equal(disabled.status, 403);
     assert.match(disabled.data.message, /禁用/);
 
+    // 禁用必须同时吊销既有会话：旧 token 不得继续访问受保护接口
+    const staleAfterDisable = await app.call('/api/session', { token: victim.token });
+    assert.equal(staleAfterDisable.status, 403);
+    assert.match(staleAfterDisable.data.message, /禁用/);
+    assert.equal((await app.call('/api/users', { token: victim.token })).status, 403);
+
     // 重新启用后可登录
     await app.call('/api/users/3/status', {
       method: 'POST',
@@ -189,10 +195,18 @@ test('HTTP：封存后登录 403 含"封存"', async () => {
   const app = await startServer();
   try {
     const admin = await app.login('13800000001');
+    const victim = await app.login('13800000005');
+    assert.equal((await app.call('/api/session', { token: victim.token })).status, 200);
     const sealed = await app.call('/api/users/5/seal', { method: 'POST', token: admin.token });
     assert.equal(sealed.status, 200);
     assert.equal(sealed.data.status, 'SEALED');
     assert.equal((await app.call('/api/users/5/seal', { method: 'POST', token: admin.token })).status, 409);
+
+    // 封存必须同时吊销既有会话：旧 token 不得继续访问受保护接口
+    const staleAfterSeal = await app.call('/api/session', { token: victim.token });
+    assert.equal(staleAfterSeal.status, 403);
+    assert.match(staleAfterSeal.data.message, /封存/);
+    assert.equal((await app.call('/api/users', { token: victim.token })).status, 403);
 
     const login = await app.login('13800000005');
     assert.equal(login.status, 403);
