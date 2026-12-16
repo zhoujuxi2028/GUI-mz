@@ -67,6 +67,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 | 稳定性测试 | `infra/k8s-auto-testing-platform/` — K8S HPA + Chaos (42 tests) | Python, Pytest, Chaos Mesh | `k8s-auto-testing-platform/CLAUDE.md` |
 | **AI 测试** | `ai-lab/ai-testing-platform/` — AI-Powered Testing Platform (248 tests) | Python, Pytest, Rule Engine | `ai-testing-platform/CLAUDE.md` |
 | AI 测试 | `ai-lab/vibe-testing-demo/` — Vibe Testing：意图 → AI 生成 + 自愈 E2E（7 生成 + 7 自愈，AST 守卫 + 7 组精确变异门禁） | Playwright, TypeScript, Copilot CLI, Playwright MCP | `vibe-testing-demo/CLAUDE.md` |
+| AI 测试 | `ai-lab/dual-agent-dev-review-demo/` — Writer/Reviewer 双 Agent 开发-审查闭环：独立复审 + JSON 机械决策 + 强约束实测（82 用例，零依赖，CI 不调 AI） | Node.js ESM, `node:test`, zero deps | `dual-agent-dev-review-demo/CLAUDE.md` |
 | AI 测试 | `ai-lab/llm-agent-tutorial/` — LLM Agent Engineering Tutorial (42 offline + 2 integration) | Python, OpenAI-compatible API | `llm-agent-tutorial/CLAUDE.md` |
 | 集成测试 | `projects/automotive/ivi-integration-lab/` — IVI 车载集成验证实验室 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools | `ivi-integration-lab/CLAUDE.md` |
 | 集成测试 | `projects/automotive/diagnostics-log-triage-lab/` — 汽车诊断与 AI 日志分流实验室 (167 tests: 163 unit + 4 integration) | Python, pytest, scikit-learn, FastAPI | `diagnostics-log-triage-lab/CLAUDE.md` |
@@ -104,6 +105,7 @@ python3 -m venv venv && source venv/bin/activate
 | 3010 | performance-testing-platform | Grafana |
 | 3020 | k8s-auto-testing-platform | Grafana (K8S) |
 | 3030 | diagnostics-log-triage-lab | Triage API（`make serve`） |
+| 3035 | dual-agent-dev-review-demo | 用户管理演示（`npm start`） |
 | 6379 | microservice-testing-platform | Redis |
 | 8080 | k8s-auto-testing-platform | Test App |
 | 8086 | performance-testing-platform | InfluxDB |
