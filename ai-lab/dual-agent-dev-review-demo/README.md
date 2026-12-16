@@ -28,7 +28,7 @@ Node.js（ESM）· **零运行时依赖** · `node:http` 自建路由 · JSON �
 ```bash
 npm start                 # 启动被测应用（默认端口 3035）
 npm test                  # 全量测试（node --test）
-npm run test:coverage     # 覆盖率门槛 lines 80 / branches 70 / functions 75
+npm run test:coverage     # 覆盖率：全局 + 关键模块单文件（lines 80 / branches 70 / funcs 75）
 node scripts/decide.mjs   # 机械决策器（第 4 阶段落地）
 ```
 
@@ -51,4 +51,5 @@ node scripts/decide.mjs   # 机械决策器（第 4 阶段落地）
 | 工作流 v3（现行规范） | [docs/architecture/agent-dev-review-workflow.md](docs/architecture/agent-dev-review-workflow.md)（取代 [v2 存档](docs/reference/workflow-v2.md)） |
 | 测试计划 | [docs/qa/test-plan.md](docs/qa/test-plan.md) |
 | 实施计划 | [docs/project-management/implementation-plan.md](docs/project-management/implementation-plan.md) |
+| PoC 记录 | [token 失效链路](docs/poc/poc-01-token-version.md)、[决策规则真值表](docs/poc/poc-02-decision-rules.md) |
 | 例会演示稿（草稿） | [docs/guides/meeting-demo-script.md](docs/guides/meeting-demo-script.md) |

@@ -24,6 +24,8 @@
 | RSK-DAR-010 | **过度宣传**：把教学 demo 表述为团队生产实践 | 🟡 MEDIUM | 表述 | README 与文档明确"个人演示项目"；结论只陈述本仓库实际验证到的事实 | 监控 |
 | RSK-DAR-011 | **共享层越权**：`src/shared/` 由基线提供，Writer 顺手改共享代码会让"路径前缀校验"失效或掩盖任务边界 | 🟡 MEDIUM | 技术 | 共享层声明只读；越权校验按 `src/<task>/**`、`tests/<task>/**` 前缀判定；确需改动由人开新一轮显式授权 | 监控 |
 | RSK-DAR-012 | **能力被误认为已实现**：数据范围 SELF/ALL/CUSTOM、密码通知渠道等未实现项，容易被观众理解为已完成 | 🟡 MEDIUM | 表述 | 在 spec 的 Limitations 与 README 边界声明中逐条列出"未实现 + 当前降级行为"；演示时主动说明 | 监控 |
+| RSK-DAR-013 | **覆盖率门槛被单文件稀释**：只设全局阈值时，核心模块低覆盖仍能整体通过（参照实现实测全局 89.68%，`user-store.js` 仅 59.14%） | 🟡 MEDIUM | 质量 | 改为双口径：全局 + 关键模块单文件门槛，由 `scripts/check-coverage.mjs` 校验；解析器与判定逻辑单测（TC-GATE-01/02） | ✅ 设计已修订 |
+| RSK-DAR-014 | **决策规则被"无证据降级"绕过**：Reviewer 只写 note 不产出 issue 时，FAIL 需求可能被降为 PASS_WITH_NOTES | 🔴 HIGH | 质量 | 规则 4 收紧为"FAIL 至少 1 条关联 issue 且全部 minor、均不在 diff"；[PoC-02](../poc/poc-02-decision-rules.md) 用例 C10 锁定 | ✅ 已验证 |
 
 ## 范围外与残余风险
 

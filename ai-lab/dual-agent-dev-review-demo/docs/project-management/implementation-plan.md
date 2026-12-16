@@ -26,7 +26,9 @@
 | `src/shared/token.js` | HMAC-SHA256 签发/校验，payload 含 `userId` / `tenantId` / `ver` |
 | `public/index.html`、`public/app.js` | 页面骨架与事件占位（业务调用留给 Task 2/3 同轮补全） |
 | `.gitignore` | `data/`、`node_modules/`、`reviews/`（仅保留已提交的预跑轮次时例外） |
-| `tests/shared/*.test.js` | 共享层用例：原子写、损坏检测、静态文件穿越、token 失效 |
+| `tests/shared/*.test.js` | 共享层用例：原子写、损坏检测、静态文件穿越、token 签发与版本失效（PoC-01 结论）、强制改密拦截 |
+| `scripts/check-coverage.mjs` | 双口径覆盖率门禁：全局 + 关键模块单文件（见 architecture.md 1.1） |
+| `tests/shared/coverage-parser.test.js` | TC-GATE-01 / 02：解析器与判定逻辑单测 |
 
 ```json
 {
@@ -36,7 +38,7 @@
   "scripts": {
     "start": "node src/user/main.js",
     "test": "node --test tests/",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=75 tests/",
+    "test:coverage": "node scripts/check-coverage.mjs",
     "check": "node --check src/shared/*.js"
   }
 }

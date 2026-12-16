@@ -13,7 +13,14 @@
 | 契约测试 | `review-report.json` schema、md/json 结论一致、`scripts/decide.mjs` 五条规则 | `node --test` | 正反用例各一条以上 |
 | 守卫（人工） | 断言强度、测试是否被削弱、diff 范围 | Reviewer 人工审查 | 发现削弱即 blocker |
 
-**覆盖率门槛**：lines ≥ 80%、branches ≥ 70%、functions ≥ 75%（`npm run test:coverage`）。`src/shared/` 由基线提供测试，Writer 不得删改。
+**覆盖率门禁（双口径）**：只看全局会被单文件稀释——参照实现实测全局 89.68% 通过，而 `user-store.js` 单文件仅 59.14%。因此：
+
+| 口径 | 门槛 | 校验方式 |
+|------|------|---------|
+| 全局 `all files` | lines ≥ 80 / branches ≥ 70 / functions ≥ 75 | `node --test --test-coverage-*` |
+| 关键模块单文件 | 同上门槛，逐文件 | `scripts/check-coverage.mjs` 解析覆盖率表格；解析函数单独单测 |
+
+关键模块：`shared/json-store.js`、`shared/token.js`、`shared/password.js`、`user/user-service.js`、`user/permissions.js`、`user/ui/*.js`、`todo/todo-store.js`。
 
 **测试数据**：文件类用例统一用 `mkdtemp` 建临时目录，禁止写入 `data/`；HTTP 用例使用内存态 service，不落盘。
 
@@ -65,6 +72,15 @@
 | TC-UI-05 | R2 | `buildQuery` 忽略空值；`pageSize` 只允许 10/20/50，非法值回落 10 |
 | TC-UI-06 | R1 | `paginate(0, 1, 10)` → `pages === 1`；`paginate(25, 99, 10).page === 1`；`hasNext` 正确 |
 | TC-UI-07 | R1 | `confirmThen` 注入返回 `false` 的桩时 action 不被调用且返回 `false`；返回 `true` 时调用一次 |
+
+## 4.1 门禁脚本用例
+
+| 用例 | 对象 | 断言要点 |
+|------|------|---------|
+| TC-GATE-01 | `check-coverage.mjs` 解析器 | 喂固定覆盖率表格文本，正确解析出每文件 lines/branches/functions |
+| TC-GATE-02 | `check-coverage.mjs` 判定 | 关键模块单文件 59% 但全局 89% → 退出码非 0 并指出违规文件 |
+| TC-GATE-03 | `decide.mjs` | 10 条真值表（[PoC-02](../poc/poc-02-decision-rules.md) C1–C10）全部复现，含"FAIL 无关联 issue 不得降级" |
+| TC-GATE-04 | `validate-report.mjs` | schema 缺字段、`conclusion` 非三态、md 与 json 结论不一致均报错 |
 
 ## 5. 不在测试范围
 

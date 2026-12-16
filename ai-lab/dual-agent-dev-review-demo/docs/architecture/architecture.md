@@ -14,7 +14,7 @@
 | 密码 | `crypto.scryptSync` + 16 字节随机盐 | 存储格式 `scrypt$N$r$p$salt$hash`；校验用 `timingSafeEqual` |
 | 令牌 | HMAC-SHA256 自签 | `base64url(payload).base64url(sig)`；payload 含 `userId`、`tenantId`、`ver`（token 版本号） |
 | 前端 | 原生 HTML + 原生 ESM，无框架无构建 | `public/index.html` 只做薄绑定，交互逻辑在 `src/user/ui/` 纯函数 |
-| 测试 | `node --test` | 覆盖率门槛：lines ≥ 80、branches ≥ 70、functions ≥ 75（Node 内置 `--test-coverage-*`） |
+| 测试 | `node --test` | 全局覆盖率 lines ≥ 80 / branches ≥ 70 / functions ≥ 75；**关键模块还须单文件达标**（见 1.1），由 `scripts/check-coverage.mjs` 校验 |
 | 端口 | **3035** | 根 `CLAUDE.md` 端口表在收尾阶段登记 |
 | 代码规范 | 不引入 ESLint / Prettier（保持零依赖） | 2 空格缩进、语句结尾分号；中文注释解释"为什么"；提交前 `node --check` |
 | 编码 / 输出 | UTF-8；JSON 2 空格缩进 | 错误响应统一 `{ message, fieldErrors? }` |
@@ -27,6 +27,24 @@
 4. 不得为让测试通过而削弱断言、跳过用例或改动测试控制流。
 5. 单进程单实例；不实现文件锁、限流、CSRF、HTTPS、多租户隔离之外的部署能力。
 6. 不得引入 `continue-on-error`、`|| true`、`--test-only` 等掩盖失败的手段。
+
+### 1.1 覆盖率口径（全局 + 关键模块单文件）
+
+只设全局门槛会被单文件稀释：参照实现实测全局 89.68% 通过，但 `user-store.js` 单文件仅 59.14%。因此双口径：
+
+| 口径 | 门槛 |
+|------|------|
+| 全局（`all files`） | lines ≥ 80 / branches ≥ 70 / functions ≥ 75 |
+| 关键模块**单文件** | 同上门槛，逐文件校验 |
+
+关键模块清单（新增关键模块须同步本表与 `scripts/check-coverage.mjs` 的常量）：
+
+- `src/shared/json-store.js`、`src/shared/token.js`、`src/shared/password.js`
+- `src/user/user-service.js`、`src/user/permissions.js`
+- `src/user/ui/*.js`（逐文件）
+- `src/todo/todo-store.js`
+
+实现方式：`npm run test:coverage` 调用 `scripts/check-coverage.mjs`，先跑 `node --test --experimental-test-coverage`，再解析覆盖率表格做双重校验；解析函数单独单测（喂固定文本 fixture），避免"脚本本身没被测"。
 
 ## 2. 目录结构
 
@@ -196,6 +214,7 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 | 交互逻辑抽纯函数 | R1/R2/R9 的核心验收点在浏览器侧，纯函数让它们能在 `node --test` 中判定 | `app.js` 的薄绑定无自动化覆盖，靠人工核对 |
 | JSON 文件 + 原子写 | 无数据库依赖；`rename` 保证不出现半写文件 | 不支持并发与大数据量 |
 | 自签 HMAC token + `tokenVersion` | 重置密码后旧会话必须失效（R7），版本号是最小实现 | 无刷新令牌、无过期时间（演示范围外） |
+| 强制改密在路由前统一拦截 | 只在入口判断一次，避免每个接口重复写；仅放行 `POST /api/login`、`POST /api/change-password`（[PoC-01](../poc/poc-01-token-version.md)） | 新增接口须登记白名单 |
 | 数据范围只做两种 | 真实业务主场景是部门与部门及下级；其余在 spec Limitations 标注 | 配成 SELF/ALL/CUSTOM 的角色按"仅本人"降级 |
 | 共享层由基线提供 | 保证路径前缀越权校验有意义 | 共享层改动需人工开新一轮授权 |
 

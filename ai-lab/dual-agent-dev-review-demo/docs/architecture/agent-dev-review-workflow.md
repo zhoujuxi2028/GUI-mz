@@ -108,8 +108,10 @@ node scripts/decide.mjs --report reviews/round-2/review-report.json \
 | `requirements[].status` | `PASS` / `FAIL` / `UNCOVERED` | 必须覆盖 spec 全部 R 编号 |
 | `issues[].severity` | `blocker` / `major` / `minor` | 三级 |
 | `issues[].requirement` | R 编号 | 必填，用于需求与问题关联 |
-| `issues[].inDiff` | `true` / `false` | 该问题是否由本轮 diff 引入或触碰 |
+| `issues[].inDiff` | `true` / `false` | 该问题是否由本轮 diff 引入或触碰；决策器会用 `git diff --name-only` 交叉校验 `file`，不一致时按"在 diff 内"从严 |
 | `testResult.passed` | `true` / `false` | 以 Reviewer 复跑结果为准 |
+
+> 判定 `FAIL` 的需求必须至少给出 1 条关联 issue（含 `file`、`line`、`severity`、`inDiff`），否则视为无证据，不得降级为 `PASS_WITH_NOTES`。
 
 ## 8. 严重级别与机械决策
 
@@ -126,12 +128,14 @@ node scripts/decide.mjs --report reviews/round-2/review-report.json \
 2. testResult.passed == false                              → FAIL
 3. requirements 未覆盖 spec 全集 → 缺项补为 UNCOVERED      → 继续判定
 4. 存在非 PASS 需求时，逐条检查能否降级：
-   - FAIL 可降级 ⇔ 该需求所有关联 issue 均为 minor 且 inDiff == false
+   - FAIL 可降级 ⇔ 至少 1 条关联 issue，且全部为 minor，且全部 inDiff == false
    - UNCOVERED 可降级 ⇔ 该需求关联文件均不在本轮 diff 中
    全部可降级 → PASS_WITH_NOTES；否则 → FAIL
 5. conclusion == PASS 但存在 blocker / major，或 requirements 含非 PASS
                                                           → 视为报告异常，按 FAIL 并要求重审
 ```
+
+> 规则 4 的 FAIL 分支要求"至少 1 条关联 issue"：否则 Reviewer 只写一句 note 就能把 FAIL 降级为 PASS_WITH_NOTES，等于给无证据开绿灯。该漏洞由 [PoC-02](../poc/poc-02-decision-rules.md) 用例 C10 复现并锁定。
 
 退出码：`0` = PASS / PASS_WITH_NOTES，`3` = FAIL，`2` = 参数或 schema 错误，`4` = 报告自相矛盾。决策器单测必须覆盖上述 5 条规则的正反用例。
 
