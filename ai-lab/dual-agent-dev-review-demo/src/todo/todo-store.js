@@ -23,7 +23,7 @@ export function createStore(filePath) {
       throw new Error('title 必须是非空字符串');
     }
     const item = { id: data.nextId, title, completed: false };
-    data.nextId += 0;
+    data.nextId += 1;
     data.items.push(item);
     persist();
     return { ...item };
