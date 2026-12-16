@@ -1,0 +1,40 @@
+{
+  "round": 1,
+  "task": "todo",
+  "base": "8610cde8",
+  "head": "6b8fec9c",
+  "conclusion": "PASS_WITH_NOTES",
+  "requirements": [
+    { "id": "R1", "status": "PASS", "note": "createStore 对空/非字符串 filePath 抛 Error；返回含 add/list/complete/remove/stats 的对象" },
+    { "id": "R2", "status": "PASS", "note": "id 从 1 严格递增且 nextId 持久化不复用；title 空/非字符串/空白抛 Error 且不写盘（无副作用）" },
+    { "id": "R3", "status": "PASS", "note": "list 按 id 升序并返回逐项副本，外部修改不影响内部数据" },
+    { "id": "R4", "status": "PASS", "note": "complete 幂等：已完成条目直接返回 completed:true，不改内部数据不写盘，代码含幂等注释（todo-store.js:40）；不存在 id 抛 Error" },
+    { "id": "R5", "status": "PASS", "note": "remove 删除并持久化；不存在 id 抛 Error" },
+    { "id": "R6", "status": "PASS", "note": "writeJsonAtomic 自动创建父目录（含 recursive）；readJson 非法 JSON 抛错且 message 同时含文件路径与 JSON 关键字" },
+    { "id": "R7", "status": "PASS", "note": "tests/todo/todo-store.test.js 共 12 用例覆盖空列表/不存在 id/持久化恢复三类边界，均用 assert.deepStrictEqual 级强断言" },
+    { "id": "R8", "status": "PASS", "note": "stats 返回副本且不触发写盘（测试断言文件内容不变）；空 store 全 0；实时计算正确" }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-1",
+      "file": "src/todo/todo-store.js",
+      "line": 72,
+      "severity": "minor",
+      "inDiff": true,
+      "requirement": "R6",
+      "message": "normalize 对字段值做 String()/Boolean() 强转：结构合法但值脏的数据（如 title 为 null/undefined）被静默转为 \"null\"/\"undefined\" 字符串，不抛错。",
+      "suggestion": "对 title 增加 typeof === 'string' 校验并抛出明确错误，与 R6 数据损坏抛错口径对齐。"
+    }
+  ],
+  "testResult": {
+    "command": "node --test tests/",
+    "passed": true,
+    "summary": "82 tests / 82 passed / 0 failed（Reviewer 2026-12-16 独立复跑）",
+    "coverage": "lines 89.38% / branches 91.67% / functions 95.33%（npm run test:coverage 门禁通过，关键模块单文件均达标）"
+  },
+  "reviewer": {
+    "agent": "dual-agent-reviewer",
+    "model": "GLM-5.3-Flash（平台默认，不可按调用指定）",
+    "date": "2026-12-16"
+  }
+}

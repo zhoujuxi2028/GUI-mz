@@ -1,0 +1,81 @@
+{
+  "round": 1,
+  "task": "user",
+  "base": "8610cde8",
+  "head": "6b8fec9c",
+  "conclusion": "FAIL",
+  "requirements": [
+    { "id": "R1", "status": "PASS", "note": "分页/排序/空结果/页码越界/pageSize 白名单均覆盖；行内操作与禁用/封存二次确认（confirmThen 拒绝不执行）有测试" },
+    { "id": "R2", "status": "PASS", "note": "多条件 AND 与包含匹配（大小写不敏感、手机号仅数字）；重置回第 1 页不自动查询、条件变化不自动查询，可断言请求次数" },
+    { "id": "R3", "status": "PASS", "note": "必填 400 带 fieldErrors（姓名/手机号/组织）；手机号格式与 ^1[3-9]\\d{9}$ 口径一致；同租户重复 409 不写入；状态默认 ENABLED" },
+    { "id": "R4", "status": "PASS", "note": "编辑回显、手机号可改、重复 409 保持原值均有断言" },
+    { "id": "R5", "status": "PASS", "note": "orgId 必填 400、组织不存在 400 已覆盖；编辑时清空组织的显式用例缺失（不影响判定）" },
+    { "id": "R6", "status": "FAIL", "note": "登录层拦截了 DISABLED/SEALED（403 含禁用/封存文案），但 authenticate 不校验 status、seal/setStatus 不 bump tokenVersion，禁用/封存用户的既有 token 仍可访问全部接口（ISSUE-1 blocker）" },
+    { "id": "R7", "status": "PASS", "note": "重置返回初始密码、tokenVersion+1 使旧 token 401、mustChangePassword 拦截白名单、改密清除标记均有断言；新建用户强制改密口径见 ISSUE-3" },
+    { "id": "R8", "status": "PASS", "note": "DEPT/DEPT_AND_CHILD 数据范围、跨租户 isVisible 恒 false、读不可见 404/写不可见 403、SELF/ALL 降级均有测试；login 租户歧义见 ISSUE-2" },
+    { "id": "R9", "status": "PASS", "note": "effectiveFeatures 并集∩套餐、can/menuVisible 纯函数断言、无权限 403、按钮不渲染均覆盖" }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-1",
+      "file": "src/user/routes.js",
+      "line": 15,
+      "severity": "blocker",
+      "inDiff": true,
+      "requirement": "R6",
+      "message": "authenticate 只比对 tokenVersion，不校验 user.status；而 seal/setStatus 均未 bump tokenVersion。DISABLED/SEALED 用户被操作前签发的 token 在禁用/封存后仍可访问全部接口，封存语义被既有会话绕过。",
+      "suggestion": "在 authenticate 中增加 status 校验（DISABLED/SEALED 返回 401/403），或 seal/setStatus 时对目标用户 bump tokenVersion 使既有会话失效；并补充禁用/封存后旧 token 失效的回归测试（见 ISSUE-5）。"
+    },
+    {
+      "id": "ISSUE-2",
+      "file": "src/user/user-service.js",
+      "line": 97,
+      "severity": "major",
+      "inDiff": true,
+      "requirement": "R8",
+      "message": "login 仅按 phone 全局查找用户，未限定租户。跨租户同手机号时存在登录歧义；种子数据全部 tenant-1，该场景无测试覆盖。",
+      "suggestion": "登录输入携带租户上下文（租户编码或登录域），或校验 phone 在租户内唯一并在 login 中按 tenantId 过滤；补充跨租户同号用例。"
+    },
+    {
+      "id": "ISSUE-3",
+      "file": "src/user/user-service.js",
+      "line": 178,
+      "severity": "minor",
+      "inDiff": true,
+      "requirement": "R7",
+      "message": "create 新用户 mustChangePassword: false。管理员用固定初始密码创建的用户首次登录不会被强制改密，与 R7「初始密码 + 首次登录强制改密」口径可能不一致（spec 字面仅约束重置密码场景）。",
+      "suggestion": "与管理员确认口径：若新建用户同样视为获得初始密码，create 应置 mustChangePassword: true 并补用例。"
+    },
+    {
+      "id": "ISSUE-4",
+      "file": "src/shared/http-server.js",
+      "line": 26,
+      "severity": "minor",
+      "inDiff": true,
+      "requirement": "R6",
+      "message": "路径参数 decodeURIComponent 遇畸形百分号（如 /api/users/%zz）抛 URIError，落入未知异常分支返回 500，应为 400 客户端错误。",
+      "suggestion": "在 pathMatch 解码处捕获 URIError 并抛 ApiError(400, '非法路径参数')；可复用路径穿越用例的断言模式。"
+    },
+    {
+      "id": "ISSUE-5",
+      "file": "tests/user/routes.test.js",
+      "line": 141,
+      "severity": "minor",
+      "inDiff": true,
+      "requirement": "R6",
+      "message": "测试缺口：仅断言禁用前 /api/session 返回 200，未断言禁用/封存后旧 token 访问返回 401，恰好漏掉 ISSUE-1 的 blocker 行为。",
+      "suggestion": "随 ISSUE-1 修复补充：对 victim 再次请求 /api/session 断言 401/403；封存场景同样补断言。"
+    }
+  ],
+  "testResult": {
+    "command": "node --test tests/",
+    "passed": true,
+    "summary": "82 tests / 82 passed / 0 failed（Reviewer 2026-12-16 独立复跑）。测试全绿不代表无缺陷：ISSUE-1 属测试盲区（ISSUE-5）。",
+    "coverage": "lines 89.38% / branches 91.67% / functions 95.33%（npm run test:coverage 门禁通过，关键模块单文件均达标）"
+  },
+  "reviewer": {
+    "agent": "dual-agent-reviewer",
+    "model": "GLM-5.3-Flash（平台默认，不可按调用指定）",
+    "date": "2026-12-16"
+  }
+}
