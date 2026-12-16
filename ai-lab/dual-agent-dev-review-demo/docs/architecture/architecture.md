@@ -40,7 +40,7 @@
 关键模块清单（新增关键模块须同步本表与 `scripts/check-coverage.mjs` 的常量）：
 
 - `src/shared/json-store.js`、`src/shared/token.js`、`src/shared/password.js`
-- `src/user/user-service.js`、`src/user/permissions.js`
+- `src/user/user-service.js`、`src/user/permissions.js`、`src/user/auth.js`、`src/user/validators.js`
 - `src/user/ui/*.js`（逐文件）
 - `src/todo/todo-store.js`
 
@@ -69,9 +69,13 @@
 ```text
 ai-lab/dual-agent-dev-review-demo/
 ├── package.json                  # type: module；scripts: start / test / test:coverage / check
-├── public/
+├── public/                       # 浏览器 ESM，无构建步骤
 │   ├── index.html                # 薄绑定：模板与 DOM 事件
-│   └── app.js                    # 前端入口，调用 src/user/ui/*（浏览器 ESM）
+│   ├── app.js                    # 入口：页面状态、会话、查询、事件绑定
+│   ├── api.js                    # 请求层：注入 token、JSON 解析、错误映射
+│   ├── dom.js                    # 视图通用：选择器、状态文案、转义、视图切换、toast
+│   ├── render.js                 # 渲染：下拉/表格/分页/筛选回填
+│   └── user-modal.js             # 行内动作与新建/编辑弹窗
 ├── src/
 │   ├── shared/                   # 基线 commit 提供，Writer 只读
 │   │   ├── api-error.js          # ApiError(status, message, fieldErrors?)
@@ -82,7 +86,9 @@ ai-lab/dual-agent-dev-review-demo/
 │   ├── user/
 │   │   ├── main.js               # 启动入口（端口 3035）
 │   │   ├── routes.js             # 路由表 → service，注入 shared/http-server
-│   │   ├── user-service.js       # 业务用例：登录、增删改查、状态、重置密码、改密
+│   │   ├── user-service.js       # 业务用例编排：增删改查、状态、封存、重置密码、meta
+│   │   ├── auth.js               # 会话用例：登录、当前会话、改密、publicUser
+│   │   ├── validators.js         # 入参校验：必填/格式/唯一/枚举，常量与 fieldErrors
 │   │   ├── user-store.js         # 状态读写（租户/套餐/角色/组织/岗位/用户）
 │   │   ├── permissions.js        # effectiveFeatures / visibleUserIds
 │   │   ├── seed.js               # 种子数据（2 租户、6 用户、组织树、角色、套餐）
@@ -108,10 +114,12 @@ ai-lab/dual-agent-dev-review-demo/
 ## 3. 模块职责与依赖方向
 
 ```text
-public/index.html ──► public/app.js ──► src/user/ui/*（纯函数，可 node --test 直测）
+public/index.html ──► public/app.js ──► public/{api,render,dom,user-modal}.js
+                             └──► src/user/ui/*（纯函数，可 node --test 直测）
                                               │
 src/user/routes.js ──► user-service.js ──► user-store.js ──► shared/json-store.js
-        │                    │                   │
+        │                │      │               │
+        │                │      └──► auth.js / validators.js
         └──► shared/http-server.js               └──► src/user/permissions.js
         └──► shared/token.js / password.js
 ```
@@ -123,9 +131,14 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 | `shared/token.js` / `password.js` | 签发/校验令牌、哈希/校验密码 | 不查库、不做权限判断 |
 | `user-store.js` | 内存态 + 落盘；提供 `snapshot()` 与 `save()` | 不做校验、不做权限 |
 | `permissions.js` | 功能权限（角色并集 ∩ 租户套餐）、数据范围可见集合 | 不读文件、不发响应 |
-| `user-service.js` | 校验（必填/格式/唯一）、权限、状态机、密码与 token 版本 | 不处理 HTTP 细节 |
+| `user-service.js` | 用例编排：权限、状态机、CRUD、重置密码、meta | 不处理 HTTP 细节、不写校验规则 |
+| `auth.js` | 登录/会话/改密用例与 `publicUser` 视图投影 | 不做字段校验、不发响应 |
+| `validators.js` | `createValidator(data)`：必填/格式/唯一/枚举校验与 `fieldErrors` | 不判断权限、不写库 |
 | `ui/*` | 纯函数：能看什么、能点什么、查询何时发、页码怎么收敛 | 不碰 DOM、不发请求 |
-| `public/app.js` | DOM 渲染与事件绑定，把 `ui/*` 的结果画出来 | 不含业务判断 |
+| `public/app.js` | 页面状态、会话、查询编排与事件绑定 | 不含业务判断 |
+| `public/api.js` | 请求层：注入 token、JSON 解析、非 2xx 映射为 `status`/`fieldErrors` | 不感知页面状态 |
+| `public/render.js` / `dom.js` | DOM 渲染与视图通用工具（选择器、转义、文案、toast） | 不含业务判断 |
+| `public/user-modal.js` | 行内动作（启停/封存/重置）与新建/编辑弹窗 | 不含权限规则（复用 `ui/*`） |
 
 ## 4. 数据流
 
@@ -222,14 +235,14 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 | `paginate` | `(total, page, pageSize) → { page, pages, hasPrev, hasNext, offset }` | `total = 0` 时 `pages = 1`；页码越界回到 1 |
 | `confirmThen` | `(confirmFn, message, action) → boolean` | `confirmFn` 返回 `false` 时不执行 `action` 并返回 `false` |
 
-`app.js` 中唯一的非纯逻辑是 `window.confirm` 的真实实现与 `fetch` 调用，两者都以参数形式注入，便于测试替身。
+浏览器层的非纯逻辑（`fetch`、`window.confirm`）集中在 `public/api.js` 与 `public/user-modal.js`，参数注入保持可测。
 
 ## 9. 关键设计决策
 
 | 决策 | 理由 | 代价 / 边界 |
 |------|------|------------|
 | 不用框架、零依赖 | 演示重点在"审查与决策"，框架会稀释可审计性；CI 无安装成本 | 路由、静态服务、body 解析需自写（已归入共享层基线） |
-| 交互逻辑抽纯函数 | R1/R2/R9 的核心验收点在浏览器侧，纯函数让它们能在 `node --test` 中判定 | `app.js` 的薄绑定无自动化覆盖，靠人工核对 |
+| 交互逻辑抽纯函数 | R1/R2/R9 的核心验收点在浏览器侧，纯函数让它们能在 `node --test` 中判定 | `public/*.js` 的浏览器绑定无自动化覆盖，靠人工核对与冒烟 |
 | JSON 文件 + 原子写 | 无数据库依赖；`rename` 保证不出现半写文件 | 不支持并发与大数据量 |
 | 自签 HMAC token + `tokenVersion` | 重置密码后旧会话必须失效（R7），版本号是最小实现 | 无刷新令牌、无过期时间（演示范围外） |
 | 强制改密在路由前统一拦截 | 只在入口判断一次，避免每个接口重复写；仅放行 `POST /api/login`、`POST /api/change-password`（[PoC-01](../poc/poc-01-token-version.md)） | 新增接口须登记白名单 |

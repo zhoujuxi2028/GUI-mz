@@ -30,6 +30,8 @@ export const KEY_MODULES = [
   'src/shared/token.js',
   'src/todo/todo-store.js',
   'src/user/permissions.js',
+  'src/user/auth.js',
+  'src/user/validators.js',
   'src/user/user-service.js',
   'src/user/ui/actions.js',
   'src/user/ui/can.js',
