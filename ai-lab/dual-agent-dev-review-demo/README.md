@@ -13,7 +13,7 @@
 | 1 需求 | 需求、可行性、初始风险 | ✅ Done（#1070） |
 | 2 设计 | 技术栈、架构、测试计划、实施计划 | ✅ Done（独立审查 round-3 PASS） |
 | 3 开发 | 被测应用、工作流规范、决策器、预跑 | ✅ Done（#1073，82 用例） |
-| 4 测试 | 单元测试、schema 校验、CI、报红验证 | 🔄 进行中（CI 已接线；报红验证待做） |
+| 4 测试 | 单元测试、schema 校验、CI、报红验证 | ✅ Done（CI #1079；报红验证见 [docs/runs/2026-12-16-stage4-red-verification.md](docs/runs/2026-12-16-stage4-red-verification.md)） |
 | 5 收尾 | 复用文档、root 注册、Wiki | 未开始 |
 
 ## 技术栈
