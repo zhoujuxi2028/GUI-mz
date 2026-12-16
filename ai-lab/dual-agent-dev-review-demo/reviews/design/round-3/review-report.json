@@ -1,0 +1,90 @@
+{
+  "round": 3,
+  "task": "design",
+  "base": null,
+  "head": null,
+  "conclusion": "PASS",
+  "requirements": [
+    {
+      "id": "DAR-01",
+      "status": "PASS",
+      "note": "零依赖 node:http 应用、端口 3035、种子数据与 data/ 复位均在 architecture §1/§2/§5 定义；接口契约读 404 / 写 403（§6:171、§7）、Node ≥ 22.8 版本口径（§1:10、§1.1）一致"
+    },
+    {
+      "id": "DAR-02",
+      "status": "PASS",
+      "note": "两份 spec 的 R 条目均可判定（接口字段、状态码、message 关键字、强断言量化）；DOM 文案集中在 test-plan §5 人工核对清单并与 TC-USER-03/04、TC-UI-02 对应"
+    },
+    {
+      "id": "DAR-03",
+      "status": "PASS",
+      "note": "Writer 写范围仅 src/<task>/ 与 tests/<task>/，读范围含 public/（只读）；commit 格式 feat(<task>): round N <范围> 与根 commit-msg 兼容；越权白名单为前缀匹配并已实测（真实任务路径通过，public/ 与 reviews/ 被拒）"
+    },
+    {
+      "id": "DAR-04",
+      "status": "PASS",
+      "note": "Reviewer 写授权已改为 reviews/<task>/round-<N>/review-report.{md,json}（workflow:15），与 §6:51、§11:206-207 及 test-plan:105 的 glob reviews/*/round-*/review-report.json 完全一致，round-2 的路径冲突已闭环"
+    },
+    {
+      "id": "DAR-05",
+      "status": "PASS",
+      "note": "上下文隔离规则保持：仅文件与 git 对象通信、diff 只取代码路径、不提供 git log 与 commit message、以 Reviewer 复跑为准；编排者单独核对 review-report.* 未被 Writer 改动"
+    },
+    {
+      "id": "DAR-06",
+      "status": "PASS",
+      "note": "workflow §3 两列模型表如实区分「目标异构」与「平台不支持逐次指定」，未夸大为强制路由；schema 中 reviewer.agent / reviewer.model 为必填非空字符串"
+    },
+    {
+      "id": "DAR-07",
+      "status": "PASS",
+      "note": "越权校验命令空 diff 先判空、白名单前缀匹配、violations 显式判空，且实测行为正确；越权记录路径已带 task 维度（workflow:161）"
+    },
+    {
+      "id": "DAR-08",
+      "status": "PASS",
+      "note": "schema 含 conclusion 三态、requirements 三态（UNCOVERED 不可降级）、issues 三级、task ∈ user/todo/design 与 round 起始值约束；设计阶段报告落盘位置已明确为 reviews/design/round-<N>/，三份历史报告已迁移到位"
+    },
+    {
+      "id": "DAR-09",
+      "status": "PASS",
+      "note": "五条决策规则与 DAR-09 逐条对应，UNCOVERED 一律不可降级；workflow §8、PoC-02 C7/C10 与补记、risks RSK-DAR-014、requirements:69 与增量表、test-plan TC-GATE-03 六处口径一致"
+    },
+    {
+      "id": "DAR-10",
+      "status": "PASS",
+      "note": "决策器与 validate-report 及单测为第 3 阶段交付物，提交表已前移到第 2 位（基线之后、任何轮次之前）并注明必须先于 round 1 落地，round 1 决策不再缺脚本；README:32 与 CLAUDE.md:25 已同步为第 3 阶段"
+    },
+    {
+      "id": "DAR-11",
+      "status": "PASS",
+      "note": "修复循环 ≤ 3 轮、同一 blocker 连续两轮未解决即升级人工、修复轮只改报告指出的问题，规则未放宽；提交表中修复轮（7）与复审报告（8）成对出现"
+    },
+    {
+      "id": "DAR-12",
+      "status": "PASS",
+      "note": "轮次按任务独立计数（todo/user 从 1、design 从 0），报告放 reviews/<task>/round-<N>/；提交表 1–9 号连续，报告 commit 紧随被审实现（3→4、5→6、7→8），.gitignore 仅忽略 reviews/tmp/ 并要求 reviews/<task>/round-*/ 入库"
+    },
+    {
+      "id": "DAR-13",
+      "status": "PASS",
+      "note": "CI 只做确定性校验（业务测试、覆盖率、schema、双报告一致、决策器单测），不调用模型，禁止 continue-on-error / || true，含一次性报红验证；validate-report 无匹配报告时退出非 0"
+    },
+    {
+      "id": "DAR-14",
+      "status": "PASS",
+      "note": "工作流规范（角色矩阵、流程、schema、Writer/Reviewer prompt 模板）齐备且路径自洽；README 标注个人演示项目与边界声明，命令注释与 implementation-plan 阶段划分一致"
+    }
+  ],
+  "issues": [],
+  "testResult": {
+    "command": "n/a (design review)",
+    "passed": true,
+    "summary": "设计阶段最终确认，无项目代码可执行：未运行项目测试。已核对报告路径在 workflow §2/§6/§7/§9/§11/§12、implementation-plan、test-plan glob 七处一致，全库 grep 无 reviews/round- 旧路径残留；文件系统实见 reviews/design/round-0|1|2 六份报告，编号与本轮 round-3 连续；提交表 1–9 连续且报告紧随实现"
+  },
+  "reviewer": {
+    "agent": "reviewer-subagent",
+    "model": "平台默认（不可按调用指定）",
+    "date": "2026-12-16"
+  }
+}

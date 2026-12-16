@@ -11,7 +11,7 @@
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | 1 需求 | 需求、可行性、初始风险 | ✅ Done（#1070） |
-| 2 设计 | 技术栈、架构、测试计划、实施计划 | 评审中 |
+| 2 设计 | 技术栈、架构、测试计划、实施计划 | 评审中（独立审查 round-3 PASS，待人工确认） |
 | 3 开发 | 被测应用、工作流规范、决策器、预跑 | 未开始 |
 | 4 测试 | 单元测试、schema 校验、CI、报红验证 | 未开始 |
 | 5 收尾 | 复用文档、root 注册、Wiki | 未开始 |
@@ -52,4 +52,5 @@ node scripts/decide.mjs   # 机械决策器（第 3 阶段落地）
 | 测试计划 | [docs/qa/test-plan.md](docs/qa/test-plan.md) |
 | 实施计划 | [docs/project-management/implementation-plan.md](docs/project-management/implementation-plan.md) |
 | PoC 记录 | [token 失效链路](docs/poc/poc-01-token-version.md)、[决策规则真值表](docs/poc/poc-02-decision-rules.md) |
+| 设计阶段审查报告 | `reviews/design/round-0`~`round-3`（round-0 FAIL → round-3 PASS） |
 | 例会演示稿（草稿） | [docs/guides/meeting-demo-script.md](docs/guides/meeting-demo-script.md) |
