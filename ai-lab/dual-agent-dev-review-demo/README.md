@@ -32,6 +32,7 @@ node scripts/decide.mjs  # 决策器（计划）
 - 权限隔离靠子代理工具授权 + 每轮 `git status --porcelain` / `git diff --stat` 事后校验，属"可发现"而非进程级强制；仓库外访问不在范围内（见 [RSK-DAR-001](docs/project-management/risks.md)）。
 - 双模型异构按"规范声明 + 平台实际能力"如实表述，不宣称强制路由（[RSK-DAR-002](docs/project-management/risks.md)）。
 - 预跑产物（commit 链 + 成对报告）入库，演示默认讲预跑结果；现场实跑为可选加分项。
+- 未实现能力（数据范围 SELF / ALL / CUSTOM、密码短信/邮件通知、组织与角色维护等）在 spec 的 Limitations 中逐条列出，演示时不宣称已实现。
 
 ## 文档
 
