@@ -15,11 +15,14 @@ Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js，零运行时�
 
 ## 快速命令
 
-> 随第 2 阶段实施计划确定后补齐。
+> 命令随第 3 阶段实现落地；技术栈与硬约束见 `docs/architecture/architecture.md`。
 
 ```bash
-npm test                 # 被测应用单元测试（node --test）
-npm start                # 启动被测应用（默认端口 3035）
+npm start                                # 被测应用（端口 3035）
+npm test                                 # 全量测试
+node --test tests/user/                   # 本轮任务测试（user | todo）
+npm run test:coverage                    # lines 80 / branches 70 / functions 75
+node scripts/decide.mjs --report <json>  # 机械决策（第 4 阶段）
 ```
 
 ## 文档
@@ -28,5 +31,8 @@ npm start                # 启动被测应用（默认端口 3035）
 |------|------|
 | `docs/project-management/requirements.md` | REQ-DAR-001，DAR-01~DAR-14 |
 | `docs/project-management/risks.md` | 风险登记册与范围外声明 |
-| `docs/architecture/` | 工作流规范（角色矩阵、流程、JSON schema、prompt 模板） |
-| `docs/qa/test-plan.md` | 测试策略与用例表 |
+| `docs/project-management/task-spec.md` / `task-user-spec.md` | 两份冻结演示任务契约（R 编号） |
+| `docs/project-management/implementation-plan.md` | 基线、任务拆分与提交规划 |
+| `docs/architecture/architecture.md` | 技术栈、目录、数据模型、接口契约、纯函数边界 |
+| `docs/architecture/agent-dev-review-workflow.md` | 现行 v3 工作流：角色矩阵、JSON schema、决策规则、prompt 模板 |
+| `docs/qa/test-plan.md` | 测试策略、TC 用例表、覆盖率门槛 |

@@ -1,0 +1,117 @@
+# Dual Agent Dev Review Demo — 实施计划
+
+> 设计依据：[architecture.md](../architecture/architecture.md)、[agent-dev-review-workflow.md](../architecture/agent-dev-review-workflow.md)、[test-plan.md](../qa/test-plan.md)
+> 执行方式：第 3 阶段由 Writer 代理按轮实现，每轮走「越权校验 → Reviewer → 机械决策」；本文定义文件清单与任务拆分。
+
+## 1. 前置条件
+
+| 项 | 检查命令 | 期望 |
+|----|---------|------|
+| Node.js | `node -v` | v26.14.0（CI LTS ≥ 20，需支持 `--test-coverage-lines`） |
+| 端口空闲 | `lsof -i :3035` | 无输出 |
+| 工作区干净 | `git status --porcelain` | 空（基线准备好后） |
+| Agent 可用 | 本仓库 Agent 工具 | Writer / Reviewer 子代理可启动 |
+
+## 2. Task 0：基线（编排者执行，不计入 Writer 轮次）
+
+基线只提供**共享能力与骨架**，不含任何业务实现，避免越权校验失真。
+
+| 文件 | 内容 |
+|------|------|
+| `package.json` | `"type": "module"`；scripts：`start` / `test` / `test:coverage` / `check` |
+| `src/shared/api-error.js` | `ApiError(status, message, fieldErrors?)` |
+| `src/shared/json-store.js` | 读（缺失→空、非法 JSON→抛含路径与 "JSON" 的错误）、原子写（临时文件 + rename）、自动建目录 |
+| `src/shared/http-server.js` | 路由注册、`/api/*` 分发、静态文件（防目录穿越）、1 MiB body 限制、ApiError 映射、500 不泄露堆栈 |
+| `src/shared/password.js` | scrypt 哈希与校验（`timingSafeEqual`） |
+| `src/shared/token.js` | HMAC-SHA256 签发/校验，payload 含 `userId` / `tenantId` / `ver` |
+| `public/index.html`、`public/app.js` | 页面骨架与事件占位（业务调用留给 Task 2/3 同轮补全） |
+| `.gitignore` | `data/`、`node_modules/`、`reviews/`（仅保留已提交的预跑轮次时例外） |
+| `tests/shared/*.test.js` | 共享层用例：原子写、损坏检测、静态文件穿越、token 失效 |
+
+```json
+{
+  "name": "dual-agent-dev-review-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/user/main.js",
+    "test": "node --test tests/",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=75 tests/",
+    "check": "node --check src/shared/*.js"
+  }
+}
+```
+
+**验收**：`npm test` 全绿；`npm run test:coverage` 达标；`git log` 记录基线 commit hash 作为后续轮的 base。
+
+## 3. Task 1（Writer 第 1 轮）：Todo 存储
+
+| 文件 | 说明 |
+|------|------|
+| `src/todo/todo-store.js` | `createStore(filePath)`：`add` / `list` / `complete` / `remove` / `stats`；nextId 持久化，id 不复用；`complete` 幂等 |
+| `src/todo/index.js` | 对外导出 |
+| `tests/todo/todo-store.test.js` | TC-TODO-01 ~ 12 |
+
+**验收**：`node --test tests/todo/` 全绿；spec R1–R8 每条至少一条用例；非法 JSON 错误 message 含路径与 "JSON"。
+
+## 4. Task 2（Writer 第 2 轮）：用户管理（后端 + 纯函数 + 页面绑定）
+
+spec 是整份冻结契约，一轮内完成 R1–R9，避免出现大面积 UNCOVERED。
+
+| 文件 | 说明 |
+|------|------|
+| `src/user/seed.js` | 2 租户、组织树、5 角色、6 用户、套餐；初始密码 `Demo@2026` |
+| `src/user/user-store.js` | 状态读写、`nextUserId`、原子落盘 |
+| `src/user/permissions.js` | `effectiveFeatures`（角色并集 ∩ 套餐）、`visibleUserIds`（DEPT / DEPT_AND_CHILD + 租户隔离，其他降级仅本人） |
+| `src/user/user-service.js` | 登录与状态校验、增改查、状态切换、封存、重置密码（`mustChangePassword` + `tokenVersion += 1`）、改密 |
+| `src/user/routes.js` | 接口表（architecture.md 第 6 节） |
+| `src/user/main.js` | 监听 3035，首次启动写种子 |
+| `src/user/ui/can.js`、`actions.js`、`filters.js`、`pagination.js`、`confirm.js` | 纯函数，签名见 architecture.md 第 8 节 |
+| `public/app.js` + `public/index.html` | 薄绑定：登录、列表、筛选、弹窗、行内操作、确认框调用 |
+| `tests/user/*.test.js` | TC-USER-01 ~ 15、TC-UI-01 ~ 07 |
+
+关键函数示例（约束形态，非最终实现）：
+
+```js
+// src/user/ui/confirm.js —— confirm 由参数注入，禁止直接调用 window.confirm
+export function confirmThen(confirmFn, message, action) {
+  if (!confirmFn(message)) return false;
+  action();
+  return true;
+}
+```
+
+**验收**：`node --test tests/user/` 全绿；`npm start` 后 3035 可登录并看到种子数据；R9 的 403 与菜单渲染由纯函数用例覆盖。
+
+## 5. Task 3（第 4 阶段）：决策器与 CI
+
+| 文件 | 说明 |
+|------|------|
+| `scripts/decide.mjs` | 五条规则（workflow 第 8 节）；输出结论与理由；退出码 0/2/3/4 |
+| `scripts/validate-report.mjs` | schema 校验 + md/json 结论一致性 |
+| `tests/shared/decide.test.js` | 五条规则正反用例 + 报告自相矛盾用例 |
+| `.github/workflows/dual-agent-dev-review-demo-ci.yml` | `npm test`、覆盖率、schema、决策器单测；job id `unit-tests` |
+
+**验收**：CI 绿灯；故意改坏一条断言 → CI 变红 → 还原（报红验证）；workflow 文件名同步注册到根 `README.md` 与 `CLAUDE.md`。
+
+## 6. 提交规划
+
+| 顺序 | 提交内容 | 说明 |
+|------|---------|------|
+| 1 | `chore: add dual agent demo baseline` | Task 0，编排者 |
+| 2 | `feat: implement todo store per spec` | Task 1，Writer 第 1 轮 |
+| 3 | `feat: implement user management per spec` | Task 2，Writer 第 2 轮 |
+| 4 | `feat: add review decision gate and ci` | Task 3，第 4 阶段 |
+| 5 | `docs: add prerun review reports` | 预跑双报告与运行记录 |
+
+每轮 commit 的 subject 只写轮次与范围，不含评价性内容（workflow 第 4 节）。
+
+## 7. 风险与回滚
+
+| 风险 | 应对 |
+|------|------|
+| Writer 越界改 `src/shared/` | 路径前缀校验即中止本轮；`git reset --hard <base>` 回滚 |
+| 一轮 diff 过大导致审查质量下降 | 按任务拆轮（todo / user）；单轮不超过约 8 个源文件 |
+| 纯函数边界设计不足，页面逻辑回流 `app.js` | Reviewer 以 architecture.md 第 8 节函数表逐项核对，缺失即 major |
+| 覆盖率门槛导致无意义补测 | 以 TC 表为准，禁止为凑覆盖率新增无断言价值的用例 |
+| 预跑与现场演示不一致 | 演示以预跑产物为准，现场实跑标注为可选 |
