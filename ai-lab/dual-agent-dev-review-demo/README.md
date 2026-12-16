@@ -11,19 +11,25 @@
 | 阶段 | 内容 | 状态 |
 |------|------|------|
 | 1 需求 | 需求、可行性、初始风险 | ✅ Done（#1070） |
-| 2 设计 | 架构、测试计划、实施计划 | 未开始 |
+| 2 设计 | 技术栈、架构、测试计划、实施计划 | ✅ Done（独立审查 round-3 PASS） |
 | 3 开发 | 被测应用、工作流规范、决策器、预跑 | 未开始 |
 | 4 测试 | 单元测试、schema 校验、CI、报红验证 | 未开始 |
 | 5 收尾 | 复用文档、root 注册、Wiki | 未开始 |
 
+## 技术栈
+
+Node.js（ESM）· **零运行时依赖** · `node:http` 自建路由 · JSON 文件原子写 · `node:test` · 端口 3035。
+完整技术栈与硬约束见 [architecture.md](docs/architecture/architecture.md)。
+
 ## 本地验证
 
-> 命令随第 2 阶段实施计划确定后补齐；被测应用计划使用 Node.js 内置模块，零运行时依赖。
+> 命令随第 3 阶段实现落地；当前仓库只有文档。
 
 ```bash
-npm test                 # 被测应用单元测试（node --test）
-npm start                # 启动被测应用（默认端口 3035）
-node scripts/decide.mjs  # 决策器（计划）
+npm start                 # 启动被测应用（默认端口 3035）
+npm test                  # 全量测试（node --test）
+npm run test:coverage     # 覆盖率：全局 + 关键模块单文件（lines 80 / branches 70 / funcs 75）
+node scripts/decide.mjs   # 机械决策器（第 3 阶段落地）
 ```
 
 ## 边界声明
@@ -41,6 +47,10 @@ node scripts/decide.mjs  # 决策器（计划）
 | 需求 | [docs/project-management/requirements.md](docs/project-management/requirements.md) |
 | 风险 | [docs/project-management/risks.md](docs/project-management/risks.md) |
 | 演示任务 spec（冻结） | [task-spec.md](docs/project-management/task-spec.md)、[task-user-spec.md](docs/project-management/task-user-spec.md) |
-| 架构（待设计） | `docs/architecture/`（v3 规范将取代 [v2 存档](docs/reference/workflow-v2.md)） |
-| 测试计划（待设计） | `docs/qa/test-plan.md` |
+| 技术栈与架构 | [docs/architecture/architecture.md](docs/architecture/architecture.md) |
+| 工作流 v3（现行规范） | [docs/architecture/agent-dev-review-workflow.md](docs/architecture/agent-dev-review-workflow.md)（取代 [v2 存档](docs/reference/workflow-v2.md)） |
+| 测试计划 | [docs/qa/test-plan.md](docs/qa/test-plan.md) |
+| 实施计划 | [docs/project-management/implementation-plan.md](docs/project-management/implementation-plan.md) |
+| PoC 记录 | [token 失效链路](docs/poc/poc-01-token-version.md)、[决策规则真值表](docs/poc/poc-02-decision-rules.md) |
+| 设计阶段审查报告 | `reviews/design/round-0`~`round-3`（round-0 FAIL → round-3 PASS） |
 | 例会演示稿（草稿） | [docs/guides/meeting-demo-script.md](docs/guides/meeting-demo-script.md) |

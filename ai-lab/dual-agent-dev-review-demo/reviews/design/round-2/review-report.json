@@ -1,0 +1,121 @@
+{
+  "round": 2,
+  "task": "design",
+  "base": null,
+  "head": "945a15ed",
+  "conclusion": "FAIL",
+  "requirements": [
+    {
+      "id": "DAR-01",
+      "status": "PASS",
+      "note": "architecture §1 版本口径已统一为「CI 用 LTS，项目要求 ≥ 22.8」（:10），与 §1.1、implementation-plan:10、test-plan:23 一致；§6 GET /api/users/:id 已补「403 无 user:list」与统一 404（:171）"
+    },
+    {
+      "id": "DAR-02",
+      "status": "PASS",
+      "note": "两份 spec 的验收点均可判定：R1 空结果用接口断言、R7 用 message 关键字、todo R6 用 message 关键字、todo R7 强断言量化；DOM 文案集中在 test-plan §5 人工核对清单，且与 TC-USER-03/04、TC-UI-02 对应"
+    },
+    {
+      "id": "DAR-03",
+      "status": "PASS",
+      "note": "Writer 写范围仅任务目录；读范围已补 public/（只读，用于对齐导出名）；commit 格式 feat(<task>): round N <范围> 与根 commit-msg 兼容；越权白名单为前缀匹配并实测有效"
+    },
+    {
+      "id": "DAR-04",
+      "status": "FAIL",
+      "note": "Reviewer 的写授权仍是旧报告路径 reviews/round-<N>/review-report.*（workflow:15），而 §6/§11 要求写到 reviews/<task>/round-<N>/，两者冲突：按矩阵落盘会落到 glob reviews/*/round-*/review-report.json 之外，validate-report 因无匹配退非 0 → CI 变红或报告漏审（ISSUE-1，major）"
+    },
+    {
+      "id": "DAR-05",
+      "status": "PASS",
+      "note": "diff 脱敏、只传代码路径、不提供 git log / commit message、以 Reviewer 复跑为准等规则保持，编排者单独核对 review-report.* 未被 Writer 改动（workflow:50、:159）"
+    },
+    {
+      "id": "DAR-06",
+      "status": "PASS",
+      "note": "workflow §3 两列模型表与「平台不支持逐次指定模型」的如实表述保持，schema 中 reviewer.agent / reviewer.model 为必填非空字符串"
+    },
+    {
+      "id": "DAR-07",
+      "status": "PASS",
+      "note": "白名单改为前缀匹配 ^(src/(user|todo)/|tests/(user|todo)/)，空 diff 先判空、violations 显式判空，实测：3 条真实任务路径通过，public/app.js 与 reviews/user/round-1/review-report.json 被拒；报告由编排者单独比对"
+    },
+    {
+      "id": "DAR-08",
+      "status": "PASS",
+      "note": "schema 含 conclusion 三态、requirements[].status 三态（UNCOVERED 不可降级）、issues 三级、task/round 取值与 reviewer 必填约束；遗留 minor：新目录规范未定义 task=design 的落盘位置（ISSUE-3）"
+    },
+    {
+      "id": "DAR-09",
+      "status": "PASS",
+      "note": "requirements:69 DAR-09 ⑤ 已补「UNCOVERED 一律不可降级」，:83-85 增量表同步 V3-4 改写与 V3-5/V3-6；workflow §8 规则 4、PoC-02 C7/补记、risks RSK-DAR-014、test-plan TC-GATE-03 口径一致"
+    },
+    {
+      "id": "DAR-10",
+      "status": "PASS",
+      "note": "决策器与 validate-report 及其单测明确为第 3 阶段交付物，第 4 阶段只做 CI 接线与报红验证；README:32、CLAUDE.md:25 已同步为「第 3 阶段」。遗留 minor：提交表把决策器排在两轮 round-1 报告之后（ISSUE-2）"
+    },
+    {
+      "id": "DAR-11",
+      "status": "PASS",
+      "note": "修复循环 ≤ 3 轮、同一 blocker 连续两轮未解决即升级、修复轮只改报告指出的问题，规则未放宽"
+    },
+    {
+      "id": "DAR-12",
+      "status": "PASS",
+      "note": "轮次按任务独立计数，implementation-plan:49/59 标题与 :112-119 提交表一致，报告 commit 紧随被审实现 commit（#2→#3、#4→#5、#7→#8）；报告目录 reviews/<task>/round-<N>/ 与 test-plan:105 的 glob 一致；§12 运行记录已带 task 维度"
+    },
+    {
+      "id": "DAR-13",
+      "status": "PASS",
+      "note": "CI 仍只列确定性校验，明确不调用模型、禁止 continue-on-error 与 || true、含一次性报红验证；validate-report 无匹配报告时退非 0"
+    },
+    {
+      "id": "DAR-14",
+      "status": "PASS",
+      "note": "角色矩阵、流程、schema、双 prompt 模板齐备，README 标注个人演示项目与边界声明；README/CLAUDE.md 的阶段描述已与 implementation-plan 对齐"
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-1",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 15,
+      "severity": "major",
+      "requirement": "DAR-04",
+      "inDiff": false,
+      "message": "报告目录迁移未全量完成，四处仍是旧路径：① §2 Reviewer 写授权为 reviews/round-<N>/review-report.md 与 .json，而 §6:51 与 §11:206-207 要求 reviews/<task>/round-<N>/，按矩阵落盘会落到 test-plan:105 的 glob reviews/*/round-*/review-report.json 之外，validate-report.mjs 因无匹配退非 0 → CI 变红或报告漏审；② §6:67 的决策命令仍是 --report reviews/round-2/review-report.json，新目录下该文件不存在，命令直接失败；③ §9:161 越权处理仍写 docs/runs/<date>-round-<N>.md，而 §12:215 已改为 docs/runs/<日期>-<task>-round-<N>.md；④ implementation-plan.md:28 的 .gitignore 说明仍写「reviews/round-*/ 必须入库」，该 glob 不匹配新目录，入库约束形同虚设",
+      "suggestion": "四处统一为 <task> 维度：§2 Reviewer 写列改 reviews/<task>/round-<N>/review-report.{md,json}；§6 命令改 --report reviews/user/round-2/review-report.json；§9 运行记录路径与 §12 对齐；implementation-plan:28 改 reviews/*/round-*/（或 reviews/<task>/round-*/）"
+    },
+    {
+      "id": "ISSUE-2",
+      "file": "docs/project-management/implementation-plan.md",
+      "line": 116,
+      "severity": "minor",
+      "requirement": "DAR-10",
+      "inDiff": false,
+      "message": "提交表把决策器（#6）排在 todo round 1（#2/#3）与 user round 1（#4/#5）之后，而 workflow §6 的每轮流程是「越权校验 → Reviewer → 机械决策」，round 1 的两次决策执行时 decide.mjs 尚未实现/提交；Task 1 → Task 2 → Task 3 的章节顺序也强化了这一误读",
+      "suggestion": "在提交表或 §5 明确「决策器先于首轮决策落地」的执行顺序，或把 feat(scripts): add review decision gate 前移到第一条报告 commit 之前，并同步 :121 的说明"
+    },
+    {
+      "id": "ISSUE-3",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 51,
+      "severity": "minor",
+      "requirement": "DAR-08",
+      "inDiff": false,
+      "message": "新目录规范只覆盖 user/todo：reviews/<task>/round-<N>/ 与「轮次按任务独立计数」都未定义 task=design 的落盘位置（§7:110 允许 task=design 且 round 从 0 开始，但 §11:206-207 的输出路径只写 user/todo）。本次设计阶段三轮审查只能沿用旧路径 reviews/round-N/，与 §2/§6/§11 不一致，后续也无法用同一 glob 校验设计阶段报告",
+      "suggestion": "在 §7 或 §11 补设计阶段约定（如 reviews/design/round-<N>/，或明确设计阶段报告只记入 docs/runs/ 不入 reviews/），并让 test-plan:105 的 glob 与之一致"
+    }
+  ],
+  "testResult": {
+    "command": "n/a (design review)",
+    "passed": true,
+    "summary": "设计阶段复审，无项目代码可执行：未运行项目测试。已实际验证越权白名单前缀正则（3 条真实任务路径通过，public/app.js 与 reviews/user/round-1/review-report.json 被拒），并核对 commit-msg 正则与新提交格式、Node ≥ 22.8 覆盖率 flag、test-plan glob 与新报告目录的匹配关系"
+  },
+  "reviewer": {
+    "agent": "reviewer-subagent",
+    "model": "平台默认（不可按调用指定）",
+    "date": "2026-12-16"
+  }
+}
