@@ -1,16 +1,8 @@
 import { ApiError } from '../shared/api-error.js';
-import { hashPassword, verifyPassword } from '../shared/password.js';
-import { signToken } from '../shared/token.js';
+import { hashPassword } from '../shared/password.js';
+import { createAuth, publicUser } from './auth.js';
 import { effectiveFeatures, isVisible, visibleUsers } from './permissions.js';
-
-const PHONE_PATTERN = /^1[3-9]\d{9}$/;
-const PAGE_SIZES = [10, 20, 50];
-const WRITABLE_STATUSES = ['ENABLED', 'DISABLED'];
-
-function publicUser(user) {
-  const { passwordHash, tokenVersion, ...rest } = user;
-  return { ...rest };
-}
+import { PAGE_SIZES, WRITABLE_STATUSES, createValidator } from './validators.js';
 
 /**
  * 用户业务用例：登录、增删改查、状态、重置密码、改密。
@@ -18,10 +10,8 @@ function publicUser(user) {
  */
 export function createUserService({ store, secret, initialPassword = 'Demo@2026' }) {
   const data = store.snapshot();
-
-  function issueToken(user) {
-    return signToken({ uid: user.id, ver: user.tokenVersion }, secret);
-  }
+  const validatePayload = createValidator(data);
+  const { login, session, changePassword } = createAuth({ data, store, secret });
 
   function requireFeature(viewer, feature) {
     if (!effectiveFeatures(data, viewer).includes(feature)) {
@@ -48,86 +38,6 @@ export function createUserService({ store, secret, initialPassword = 'Demo@2026'
     if (!target) throw new ApiError(404, '用户不存在');
     if (!isVisible(data, viewer, target)) throw new ApiError(403, '无权操作该用户');
     return target;
-  }
-
-  function validatePayload(input = {}, { excludeUserId } = {}) {
-    const fieldErrors = {};
-    const name = typeof input.name === 'string' ? input.name.trim() : '';
-    const phone = typeof input.phone === 'string' ? input.phone.trim() : '';
-    const orgId = typeof input.orgId === 'string' ? input.orgId.trim() : '';
-
-    if (!name) fieldErrors.name = '姓名不能为空';
-    if (!phone) fieldErrors.phone = '手机号不能为空';
-    else if (!PHONE_PATTERN.test(phone)) fieldErrors.phone = '手机号格式不正确（须为大陆 11 位号码）';
-    if (!orgId) fieldErrors.orgId = '所属组织不能为空';
-    else if (!data.orgs.some((org) => org.id === orgId && org.tenantId === input.tenantId)) {
-      fieldErrors.orgId = '所属组织不存在';
-    }
-
-    const status = input.status ?? 'ENABLED';
-    if (!WRITABLE_STATUSES.includes(status)) fieldErrors.status = '状态值非法';
-
-    const roleIds = Array.isArray(input.roleIds) ? input.roleIds : [];
-    if (roleIds.some((roleId) => !data.roles.some((role) => role.id === roleId))) {
-      fieldErrors.roleIds = '角色不存在';
-    }
-    const postIds = Array.isArray(input.postIds) ? input.postIds : [];
-    if (postIds.some((postId) => !data.posts.some((post) => post.id === postId))) {
-      fieldErrors.postIds = '岗位不存在';
-    }
-
-    const duplicate = data.users.some(
-      (user) =>
-        user.phone === phone &&
-        user.tenantId === input.tenantId &&
-        user.id !== excludeUserId
-    );
-    if (duplicate && !fieldErrors.phone) fieldErrors.phone = '手机号在该租户内已存在';
-
-    if (Object.keys(fieldErrors).length > 0) {
-      const conflict = Object.keys(fieldErrors).length === 1 && fieldErrors.phone === '手机号在该租户内已存在';
-      throw new ApiError(conflict ? 409 : 400, conflict ? '手机号已存在' : '参数校验失败', fieldErrors);
-    }
-
-    return { name, phone, orgId, roleIds, postIds, status };
-  }
-
-  function login({ phone, password } = {}) {
-    if (!phone || !password) throw new ApiError(400, '手机号与密码不能为空');
-    const user = data.users.find((item) => item.phone === phone);
-    if (!user || !verifyPassword(password, user.passwordHash)) {
-      throw new ApiError(401, '手机号或密码错误');
-    }
-    if (user.status === 'DISABLED') throw new ApiError(403, '账号已被禁用，无法登录');
-    if (user.status === 'SEALED') throw new ApiError(403, '账号已封存，无法登录');
-    return {
-      token: issueToken(user),
-      user: publicUser(user),
-      features: effectiveFeatures(data, user),
-      mustChangePassword: user.mustChangePassword,
-    };
-  }
-
-  function session(viewer) {
-    return {
-      user: publicUser(viewer),
-      features: effectiveFeatures(data, viewer),
-      mustChangePassword: viewer.mustChangePassword,
-    };
-  }
-
-  function changePassword(viewer, { oldPassword, newPassword } = {}) {
-    if (!oldPassword || !newPassword) throw new ApiError(400, '旧密码与新密码不能为空');
-    if (typeof newPassword !== 'string' || newPassword.length < 8) {
-      throw new ApiError(400, '新密码长度不能少于 8 位');
-    }
-    if (!verifyPassword(oldPassword, viewer.passwordHash)) throw new ApiError(401, '旧密码错误');
-    viewer.passwordHash = hashPassword(newPassword);
-    viewer.mustChangePassword = false;
-    viewer.tokenVersion += 1;
-    viewer.updatedAt = new Date().toISOString();
-    store.save();
-    return { token: issueToken(viewer) };
   }
 
   function list(viewer, query = {}) {

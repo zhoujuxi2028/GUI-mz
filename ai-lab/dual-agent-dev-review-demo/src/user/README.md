@@ -18,7 +18,9 @@
 | 文件 | 职责 |
 |------|------|
 | `routes.js` | 路由表、鉴权、强制改密拦截（`authenticate` 的状态校验在此） |
-| `user-service.js` | 登录/改密、CRUD、状态与封存、重置密码、meta、`validatePayload` |
+| `user-service.js` | 用例编排：CRUD、状态与封存、重置密码、meta |
+| `auth.js` | 登录、当前会话、改密与 `publicUser` 视图投影 |
+| `validators.js` | `createValidator(data)`：必填/格式/唯一/枚举校验与 `fieldErrors` |
 | `permissions.js` | `effectiveFeatures`、`visibleOrgIds`、`isVisible` 纯函数 |
 | `ui/` | 前端可测纯函数：`can` / `menuVisible` / `rowActions` / `filters` / `pagination` / `confirmThen` |
 | `seed.js` | 种子数据：2 租户、5 角色、6 组织、3 岗位、6 用户（全部 tenant-1） |
