@@ -1,0 +1,5 @@
+data/
+node_modules/
+reviews/tmp/
+.DS_Store
+*.log
