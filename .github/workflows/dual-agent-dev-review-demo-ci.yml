@@ -1,0 +1,69 @@
+name: Dual Agent Dev Review Demo CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'ai-lab/dual-agent-dev-review-demo/**'
+      - '.github/workflows/dual-agent-dev-review-demo-ci.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'ai-lab/dual-agent-dev-review-demo/**'
+      - '.github/workflows/dual-agent-dev-review-demo-ci.yml'
+
+concurrency:
+  group: dual-agent-dev-review-demo-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: ai-lab/dual-agent-dev-review-demo
+
+jobs:
+  unit-tests:
+    name: Dual Agent Dev Review Demo / Unit Tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      # 零运行时依赖、无 package-lock.json，故不复用 setup-node-project（其 npm ci 会因缺 lockfile 失败）
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Node.js 版本
+        run: node --version
+      - name: 全量单元测试
+        run: npm test
+      - name: 覆盖率门禁（全局 + 关键模块单文件）
+        run: npm run test:coverage
+
+  review-gates:
+    name: Dual Agent Dev Review Demo / Review Gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: 审查报告 schema 与 md/json 一致性
+        run: node scripts/validate-report.mjs reviews/todo/round-1/review-report.json reviews/user/round-1/review-report.json reviews/user/round-2/review-report.json
+      - name: 机械决策（当前轮次必须通过）
+        run: |
+          set -euo pipefail
+          node scripts/decide.mjs --report reviews/todo/round-1/review-report.json --task todo
+          node scripts/decide.mjs --report reviews/user/round-2/review-report.json --task user
+      - name: 回归护栏（修复轮 blocker 已关闭）
+        run: |
+          set -euo pipefail
+          # user round-1 曾因鉴权未校验 status 判 blocker；round-2 复审结论不得回到 FAIL
+          if grep -qE '"conclusion"[[:space:]]*:[[:space:]]*"FAIL"' reviews/user/round-2/review-report.json; then
+            echo "::error::user round-2 conclusion 不应为 FAIL（blocker 已在 round-2 关闭）"
+            exit 1
+          fi
+          echo "user round-2 conclusion 非 FAIL，护栏通过"

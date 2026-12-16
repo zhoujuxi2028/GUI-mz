@@ -1,9 +1,23 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * 递归列出测试文件。
+ * Node 22 的 `node --test <dir>` 会把目录当成入口模块解析（Cannot find module），
+ * 故显式展开为文件列表，保证本地 Node 26 与 CI Node 22 行为一致。
+ */
+function listTestFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true })
+    .flatMap((entry) => {
+      const full = join(dir, entry.name);
+      return entry.isDirectory() ? listTestFiles(full) : entry.name.endsWith('.test.js') ? [full] : [];
+    })
+    .sort();
+}
 
 export const THRESHOLDS = { lines: 80, branches: 70, functions: 75 };
 
@@ -37,11 +51,12 @@ export function parseCoverageReport(text) {
 
   for (const rawLine of String(text).split('\n')) {
     const line = rawLine.replace(/\r$/, '');
-    if (!line.startsWith('ℹ') || !line.includes('|')) continue;
+    // 覆盖率表格前缀随 reporter 变化：spec reporter 为 ℹ，TAP（CI 非 TTY）为 #
+    if (!/^[ℹ#]/.test(line) || !line.includes('|')) continue;
 
     const cells = line.split('|');
     if (cells.length < 4) continue;
-    const nameCell = cells[0].replace(/^ℹ/, '');
+    const nameCell = cells[0].replace(/^[ℹ#]/, '');
     const indent = nameCell.match(/^\s*/)?.[0].length ?? 0;
     const name = nameCell.trim();
     const nums = cells.slice(1, 4).map((cell) => cell.trim());
@@ -89,10 +104,10 @@ function main() {
     [
       '--test',
       '--experimental-test-coverage',
-      '--test-coverage-lines=80',
-      '--test-coverage-branches=70',
-      '--test-coverage-functions=75',
-      'tests/',
+      // 不传 --test-coverage-* 阈值：Node 22 会按单文件判定，scripts/*.mjs 自身覆盖率低会误判失败。
+      // 阈值统一由本脚本按「全局 + 关键模块单文件」双口径判定。
+      // 必须传相对路径：绝对路径会让 Node 无法识别测试文件，覆盖率表格会混入 scripts/ 与 tests/ 自身
+      ...listTestFiles(join(projectRoot, 'tests')).map((file) => relative(projectRoot, file)),
     ],
     { cwd: projectRoot, encoding: 'utf8' }
   );

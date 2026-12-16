@@ -15,7 +15,7 @@ Writer / Reviewer 双 Agent 开发-审查闭环演示（Node.js，零运行时�
 
 ## 快速命令
 
-> 命令随第 3 阶段实现落地；技术栈与硬约束见 `docs/architecture/architecture.md`。
+> 全部命令已可用（零依赖，需 Node ≥ 22.8）；技术栈与硬约束见 `docs/architecture/architecture.md`。
 
 ```bash
 npm start                                # 被测应用（端口 3035）
