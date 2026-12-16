@@ -81,6 +81,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 |---------|-------------|------------|
 | [ai-testing-platform](./ai-lab/ai-testing-platform/) | AI-Powered Testing Platform — 智能测试用例生成 + 缺陷预测 + 脚本生成 + 代码扫描 + RAG 全链路 + 图像识别/知识图谱测试 (248 tests) | Python, Pytest, Rule Engine |
 | [vibe-testing-demo](./ai-lab/vibe-testing-demo/) | Vibe Testing — natural-language intents → Copilot CLI + Playwright MCP generate and self-heal E2E cases, guarded by AST assertion check + exact mutation gate (7 generated + 7 healed) | Playwright, TypeScript, Copilot CLI, MCP |
+| [dual-agent-dev-review-demo](./ai-lab/dual-agent-dev-review-demo/) | Dual Agent Dev Review — Writer implements against a frozen spec; Reviewer independently re-runs tests and emits md + json reports; orchestrator decides mechanically by JSON (82 tests, zero deps, CI never calls AI) | Node.js ESM, `node:test` |
 | [llm-agent-tutorial](./ai-lab/llm-agent-tutorial/) | LLM Agent Engineering Tutorial — Prompt/Context/Harness/Loop 四件套 + function-calling + Reflexion (single-file, zero runtime dependency; 42 offline + 2 integration tests) | Python, OpenAI-compatible API |
 
 ### 多媒体测试 (Multimedia Testing)
