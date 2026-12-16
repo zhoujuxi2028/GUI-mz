@@ -17,8 +17,10 @@
 
 | 口径 | 门槛 | 校验方式 |
 |------|------|---------|
-| 全局 `all files` | lines ≥ 80 / branches ≥ 70 / functions ≥ 75 | `node --test --test-coverage-*` |
+| 全局 `all files` | lines ≥ 80 / branches ≥ 70 / functions ≥ 75 | `node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=75 tests/` |
 | 关键模块单文件 | 同上门槛，逐文件 | `scripts/check-coverage.mjs` 解析覆盖率表格；解析函数单独单测 |
+
+运行时要求 **Node ≥ 22.8**（阈值参数起点）；本机 v26.14.0 已实测。关键模块文件尚未实现时脚本输出 `skipped: <file>` 并跳过，文件一旦存在即按单文件门槛校验。
 
 关键模块：`shared/json-store.js`、`shared/token.js`、`shared/password.js`、`user/user-service.js`、`user/permissions.js`、`user/ui/*.js`、`todo/todo-store.js`。
 
@@ -51,6 +53,7 @@
 | TC-USER-04 | R1 | 空结果 `total === 0` 且 `items` 为空数组 |
 | TC-USER-05 | R2 | 姓名/手机号包含匹配；多条件 AND；角色、岗位、状态精确匹配 |
 | TC-USER-06 | R3 | 必填缺失 400 且 `fieldErrors` 逐项含 `name`/`phone`/`orgId` |
+| TC-USER-06b | R3 | 不传 `status` 时新建用户状态为 `ENABLED`；`roleIds`/`postIds` 缺省为空数组且不报错 |
 | TC-USER-07 | R3 | 手机号非法格式 400；合法格式 201 |
 | TC-USER-08 | R3 | 同租户重复手机号 409 且不新增用户；不同租户相同手机号允许 |
 | TC-USER-09 | R4 | 编辑回显字段一致；改为他人手机号 409 且原值不变；保存后列表更新 |
@@ -58,6 +61,8 @@
 | TC-USER-11 | R7 | 重置后初始密码可登录、旧密码 401；旧 token 401；登录响应 `mustChangePassword === true` |
 | TC-USER-12 | R7 | 未改密前访问 `/api/users` 403；`/api/change-password` 成功后可访问；改密后旧密码 401 |
 | TC-USER-13 | R8 | DEPT 查看者只见本部门；DEPT_AND_CHILD 含下级；跨租户不可见 |
+| TC-USER-13b | R8 | 角色 `dataScope` 配为 `SELF`/`ALL`/`CUSTOM` 时按"仅本人"降级（`visibleUserIds` 只含自己） |
+| TC-USER-13c | R1/R8 | DEPT 查看者 `GET /api/users/:id` 查他部门用户 → 404（不泄露存在性）；对其写操作 → 403 |
 | TC-USER-14 | R9 | 无 `user:list` 访问 `/api/users` 403；无 `user:create` 访问 POST 403；`/api/meta` 只返回本租户角色与组织 |
 | TC-USER-15 | 安全 | 静态文件目录穿越（`/../package.json`）返回 404；错误响应不含堆栈 |
 
@@ -80,21 +85,26 @@
 | TC-GATE-01 | `check-coverage.mjs` 解析器 | 喂固定覆盖率表格文本，正确解析出每文件 lines/branches/functions |
 | TC-GATE-02 | `check-coverage.mjs` 判定 | 关键模块单文件 59% 但全局 89% → 退出码非 0 并指出违规文件 |
 | TC-GATE-03 | `decide.mjs` | 10 条真值表（[PoC-02](../poc/poc-02-decision-rules.md) C1–C10）全部复现，含"FAIL 无关联 issue 不得降级" |
-| TC-GATE-04 | `validate-report.mjs` | schema 缺字段、`conclusion` 非三态、md 与 json 结论不一致均报错 |
+| TC-GATE-04 | `validate-report.mjs` | schema 缺字段、`conclusion` 非三态、md 与 json 结论不一致均报错；**未匹配到任何报告时退出非 0** |
+| TC-GATE-05 | `check-coverage.mjs` | 关键模块清单含未实现文件时输出 `skipped` 且不失败；文件存在但覆盖 79% → 失败并指出文件 |
 
-## 5. 不在测试范围
+## 5. 不在测试范围（含人工核对项）
 
-浏览器 DOM 级 E2E（`public/app.js` 绑定靠人工核对）、并发与文件锁、性能/负载、安全扫描工具集成、跨浏览器兼容。
+不自动化：浏览器 DOM 级 E2E、并发与文件锁、性能/负载、安全扫描工具集成、跨浏览器兼容。
 
-## 6. CI 计划（第 4 阶段落地）
+**人工核对清单**（无法由 Agent 断言，Reviewer 只核对是否登记，判定交给演示前自查）：空结果文案「共 0 条」、二次确认弹窗文案、`禁用/启用` 按钮文案切换、菜单与按钮的实际渲染结果。数据层对应断言见 TC-USER-03/04（`total === 0`、`items` 空数组）与 TC-UI-02（按钮清单与文案）。
+
+## 6. CI 计划（第 4 阶段只做接线与验证）
+
+决策器与报告校验脚本属于第 3 阶段交付物（见 implementation-plan Task 3）；第 4 阶段只把下面这些接进 workflow，并做报红验证。
 
 | 步骤 | 命令 | 失败即红灯 |
 |------|------|-----------|
 | 全量单元 + 集成 | `npm test` | 是 |
 | 覆盖率门槛 | `npm run test:coverage` | 是 |
-| 报告 schema | `node scripts/validate-report.mjs reviews/round-*/review-report.json` | 是 |
+| 报告 schema | `node scripts/validate-report.mjs reviews/round-*/review-report.json`（无匹配文件时退出非 0） | 是 |
 | 双报告一致 | md 结论行与 json `conclusion` 比对 | 是 |
 | 决策器单测 | `node --test tests/shared/decide.test.js` | 是 |
-| 报红验证（第 4 阶段一次性） | 故意改坏一条断言，确认 CI 变红后还原 | 是 |
+| 报红验证（一次性） | 故意改坏一条断言，确认 CI 变红后还原 | 是 |
 
 CI 不调用任何模型；禁止 `continue-on-error`、`|| true`。

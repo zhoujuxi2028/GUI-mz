@@ -14,7 +14,7 @@
 | C4 | R2 FAIL + minor + `inDiff=false` | `PASS_WITH_NOTES` | ✅ |
 | C5 | R2 FAIL + minor + 文件在本轮 diff | `FAIL` | ✅ |
 | C6 | R1 FAIL + major | `FAIL` | ✅ |
-| C7 | spec 有 R1/R2，报告只写 R1 | 补 UNCOVERED，`PASS_WITH_NOTES` | ✅ |
+| C7 | spec 有 R1/R2，报告只写 R1 | 补 UNCOVERED → **FAIL**（不可降级） | ✅ |
 | C8 | 漏报需求但本轮 diff 触碰 | `FAIL` | ✅ |
 | C9 | conclusion=PASS 但有 major issue | `FAIL` + 标记异常 | ✅ |
 | C10 | 需求 FAIL 但没有任何关联 issue | `FAIL`（不允许无证据降级） | ✅ |
@@ -32,6 +32,12 @@ C10 复现并锁定该漏洞，规则收紧为：
 > `FAIL` 可降级 ⇔ **至少存在 1 条关联 issue**，且全部为 `minor`，且全部 `inDiff=false`（或文件不在本轮 diff）。
 
 同步写入 workflow v3 第 8 节与 Reviewer prompt 模板的硬规则。
+
+## 补记：UNCOVERED 分支的同型漏洞（round-0 审查 ISSUE-4）
+
+第 2 阶段独立审查指出：UNCOVERED 的降级条件原为"该需求关联文件均不在本轮 diff"，但漏报需求根本没有 `issues[]` 与 `file`，空集使 `every()` 恒真 → 漏报也能降级为 `PASS_WITH_NOTES`，与 C10 同型。
+
+修复：**UNCOVERED 一律不可降级**（漏报本身就是报告缺陷）。C7 的期望由 `PASS_WITH_NOTES` 改为 `FAIL` 并重跑，10/10 仍全绿。
 
 ## 其余结论
 

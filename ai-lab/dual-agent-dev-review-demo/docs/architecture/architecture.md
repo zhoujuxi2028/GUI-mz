@@ -44,7 +44,11 @@
 - `src/user/ui/*.js`（逐文件）
 - `src/todo/todo-store.js`
 
-实现方式：`npm run test:coverage` 调用 `scripts/check-coverage.mjs`，先跑 `node --test --experimental-test-coverage`，再解析覆盖率表格做双重校验；解析函数单独单测（喂固定文本 fixture），避免"脚本本身没被测"。
+实现方式：`npm run test:coverage` 调用 `scripts/check-coverage.mjs`，内部执行 `node --test --experimental-test-coverage --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=75 tests/`，再解析覆盖率表格做双重校验；解析函数单独单测（喂固定文本 fixture）。
+
+- **运行时要求**：Node ≥ 22.8（`--test-coverage-lines/branches/functions` 自该版本可用）；本机 v26.14.0 已实测通过，CI 使用 LTS。
+- **关键模块尚未实现时**：脚本跳过并在输出中标记 `skipped: <file>`，退出码仍为 0；关键模块一旦存在即按单文件门槛校验，不允许"存在但低覆盖"。
+- 门禁脚本本身归入 Task 0 基线（不是第 4 阶段），避免"先写代码后补门禁"。
 
 ## 2. 目录结构
 
@@ -164,7 +168,7 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 | GET | `/api/meta` | `user:list` | 200 `{ roles, orgs, posts, statuses, features }` | 401 / 403 |
 | GET | `/api/users` | `user:list` | 200 `{ items, total, page, pageSize }` | 401 / 403 |
 | POST | `/api/users` | `user:create` | 201 `user` | 400 字段错误 / 403 / 409 手机号重复 |
-| GET | `/api/users/:id` | `user:list` | 200 `user` | 403 数据范围外 / 404 |
+| GET | `/api/users/:id` | `user:list` | 200 `user` | 404（不存在与不可见统一 404，不泄露存在性） |
 | PUT | `/api/users/:id` | `user:edit` | 200 `user` | 400 / 403 / 404 / 409 |
 | POST | `/api/users/:id/status` | `user:disable` | 200 `user` | 400 非法状态 / 403 / 404 / 409 已封存 |
 | POST | `/api/users/:id/seal` | `user:seal` | 200 `user` | 403 / 404 / 409 已封存 |
@@ -181,8 +185,8 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 | 200 / 201 | 成功 / 创建成功 |
 | 400 | 参数缺失、格式非法、状态值非法 |
 | 401 | 未带 token、token 无效或已失效（含重置密码后旧 token） |
-| 403 | 无功能权限、数据范围外、账号禁用/封存、未完成强制改密 |
-| 404 | 用户不存在或不在可见范围 |
+| 403 | 无功能权限、账号禁用/封存、未完成强制改密、对不可见目标的**写**操作 |
+| 404 | 目标不存在或不在可见范围（读操作统一 404，不泄露存在性） |
 | 409 | 手机号重复、对已封存用户重复操作 |
 | 413 | 请求体超过 1 MiB |
 | 500 | 未预期异常（不返回堆栈） |
@@ -220,7 +224,7 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 
 ## 10. 与工作流的关系
 
-- Writer 一轮只改 `src/<task>/` 与 `tests/<task>/`；`src/shared/`、`public/`（骨架）、根配置由基线提供。
+- Writer 一轮只改 `src/<task>/` 与 `tests/<task>/`；`src/shared/`、`public/`（**全量绑定，非骨架**）、`package.json`、`scripts/`、`tests/shared/` 均由基线 commit 提供，Writer 只读。
 - 编排者每轮用 `git diff --name-only` + 路径前缀校验越权，规则见 [agent-dev-review-workflow.md](agent-dev-review-workflow.md) 第 9 节。
 - Reviewer 的独立验证命令：`npm test`（全部）、`node --test tests/<task>/`（本轮）、覆盖率命令。
 

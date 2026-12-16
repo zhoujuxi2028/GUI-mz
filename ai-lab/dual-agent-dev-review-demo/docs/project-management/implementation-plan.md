@@ -7,7 +7,7 @@
 
 | 项 | 检查命令 | 期望 |
 |----|---------|------|
-| Node.js | `node -v` | v26.14.0（CI LTS ≥ 20，需支持 `--test-coverage-lines`） |
+| Node.js | `node -v` | v26.14.0（CI 用 LTS）；项目要求 **≥ 22.8**（`--test-coverage-*` 阈值参数起点） |
 | 端口空闲 | `lsof -i :3035` | 无输出 |
 | 工作区干净 | `git status --porcelain` | 空（基线准备好后） |
 | Agent 可用 | 本仓库 Agent 工具 | Writer / Reviewer 子代理可启动 |
@@ -24,8 +24,8 @@
 | `src/shared/http-server.js` | 路由注册、`/api/*` 分发、静态文件（防目录穿越）、1 MiB body 限制、ApiError 映射、500 不泄露堆栈 |
 | `src/shared/password.js` | scrypt 哈希与校验（`timingSafeEqual`） |
 | `src/shared/token.js` | HMAC-SHA256 签发/校验，payload 含 `userId` / `tenantId` / `ver` |
-| `public/index.html`、`public/app.js` | 页面骨架与事件占位（业务调用留给 Task 2/3 同轮补全） |
-| `.gitignore` | `data/`、`node_modules/`、`reviews/`（仅保留已提交的预跑轮次时例外） |
+| `public/index.html`、`public/app.js` | **完整的薄绑定**：登录、列表、筛选、弹窗、行内操作、二次确认；按 architecture.md 第 8 节的函数签名调用 `src/user/ui/*`，不实现业务判断。由编排者交付，Writer 只读（避免"页面绑定归属"与越权白名单冲突） |
+| `.gitignore` | `data/`、`node_modules/`、`reviews/tmp/`；**`reviews/round-*/` 必须入库**（DAR-12 要求成对报告与 commit 可对照） |
 | `tests/shared/*.test.js` | 共享层用例：原子写、损坏检测、静态文件穿越、token 签发与版本失效（PoC-01 结论）、强制改密拦截 |
 | `scripts/check-coverage.mjs` | 双口径覆盖率门禁：全局 + 关键模块单文件（见 architecture.md 1.1） |
 | `tests/shared/coverage-parser.test.js` | TC-GATE-01 / 02：解析器与判定逻辑单测 |
@@ -56,9 +56,9 @@
 
 **验收**：`node --test tests/todo/` 全绿；spec R1–R8 每条至少一条用例；非法 JSON 错误 message 含路径与 "JSON"。
 
-## 4. Task 2（Writer 第 2 轮）：用户管理（后端 + 纯函数 + 页面绑定）
+## 4. Task 2（Writer 第 2 轮）：用户管理（后端 + 纯函数）
 
-spec 是整份冻结契约，一轮内完成 R1–R9，避免出现大面积 UNCOVERED。
+spec 是整份冻结契约，一轮内完成 R1–R9，避免出现大面积 UNCOVERED。页面绑定已在 Task 0 交付，本轮只实现被绑定的纯函数与服务。
 
 | 文件 | 说明 |
 |------|------|
@@ -68,8 +68,7 @@ spec 是整份冻结契约，一轮内完成 R1–R9，避免出现大面积 UNC
 | `src/user/user-service.js` | 登录与状态校验、增改查、状态切换、封存、重置密码（`mustChangePassword` + `tokenVersion += 1`）、改密 |
 | `src/user/routes.js` | 接口表（architecture.md 第 6 节） |
 | `src/user/main.js` | 监听 3035，首次启动写种子 |
-| `src/user/ui/can.js`、`actions.js`、`filters.js`、`pagination.js`、`confirm.js` | 纯函数，签名见 architecture.md 第 8 节 |
-| `public/app.js` + `public/index.html` | 薄绑定：登录、列表、筛选、弹窗、行内操作、确认框调用 |
+| `src/user/ui/can.js`、`actions.js`、`filters.js`、`pagination.js`、`confirm.js` | 纯函数，签名见 architecture.md 第 8 节；导出名必须与 Task 0 的 `public/app.js` 调用一致 |
 | `tests/user/*.test.js` | TC-USER-01 ~ 15、TC-UI-01 ~ 07 |
 
 关键函数示例（约束形态，非最终实现）：
@@ -85,13 +84,20 @@ export function confirmThen(confirmFn, message, action) {
 
 **验收**：`node --test tests/user/` 全绿；`npm start` 后 3035 可登录并看到种子数据；R9 的 403 与菜单渲染由纯函数用例覆盖。
 
-## 5. Task 3（第 4 阶段）：决策器与 CI
+## 5. Task 3（第 3 阶段 · 编排者）：决策器与报告校验
+
+决策器属于**开发阶段**（第 3 阶段）交付物——第 4 阶段只运行与验证，不写新测试。
 
 | 文件 | 说明 |
 |------|------|
-| `scripts/decide.mjs` | 五条规则（workflow 第 8 节）；输出结论与理由；退出码 0/2/3/4 |
-| `scripts/validate-report.mjs` | schema 校验 + md/json 结论一致性 |
-| `tests/shared/decide.test.js` | 五条规则正反用例 + 报告自相矛盾用例 |
+| `scripts/decide.mjs` | 五条规则（workflow 第 8 节）；UNCOVERED 不可降级；输出结论与理由；退出码 0/2/3/4 |
+| `scripts/validate-report.mjs` | schema 校验 + md/json 结论一致性；**未匹配到任何报告时退出非 0**（避免空跑绿灯） |
+| `tests/shared/decide.test.js` | 五条规则正反用例 + 报告自相矛盾用例 + 漏报需求不可降级用例 |
+
+## 5.1 Task 4（第 4 阶段）：CI 接线与报红验证
+
+| 文件 | 说明 |
+|------|------|
 | `.github/workflows/dual-agent-dev-review-demo-ci.yml` | `npm test`、覆盖率、schema、决策器单测；job id `unit-tests` |
 
 **验收**：CI 绿灯；故意改坏一条断言 → CI 变红 → 还原（报红验证）；workflow 文件名同步注册到根 `README.md` 与 `CLAUDE.md`。
@@ -100,13 +106,16 @@ export function confirmThen(confirmFn, message, action) {
 
 | 顺序 | 提交内容 | 说明 |
 |------|---------|------|
-| 1 | `chore: add dual agent demo baseline` | Task 0，编排者 |
-| 2 | `feat: implement todo store per spec` | Task 1，Writer 第 1 轮 |
-| 3 | `feat: implement user management per spec` | Task 2，Writer 第 2 轮 |
-| 4 | `feat: add review decision gate and ci` | Task 3，第 4 阶段 |
-| 5 | `docs: add prerun review reports` | 预跑双报告与运行记录 |
+| 1 | `chore: add dual agent demo baseline` | Task 0：package.json、shared、public 全量绑定、门禁脚本、共享层测试 |
+| 2 | `feat(todo): round 1 add todo store` | Task 1，Writer 第 1 轮 |
+| 3 | `feat(user): round 1 add user management` | Task 2，Writer 第 2 轮 |
+| 4 | `feat(scripts): add review decision gate` | Task 3，第 3 阶段编排者 |
+| 5 | `docs: add round 1 review reports` | 紧随被审 commit，`docs/runs/` 记录 base/head |
+| 6 | `fix(user): round 2 address review issues` | 仅当 round 1 为 FAIL 时存在 |
+| 7 | `docs: add round 2 review reports` | 复审报告紧随修复 commit |
+| 8 | `ci: add dual agent demo workflow` | 第 4 阶段 CI 接线 |
 
-每轮 commit 的 subject 只写轮次与范围，不含评价性内容（workflow 第 4 节）。
+每轮 commit 的 subject 含轮次与范围、不含评价性内容，且必须通过根 `commit-msg` 钩子（Conventional Commits，≤ 72 字符）。报告 commit 与实现 commit 相邻，保证"报告 ↔ 被审代码"可对照（DAR-12）。
 
 ## 7. 风险与回滚
 
