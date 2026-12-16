@@ -224,6 +224,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `llm-agent-integration.yml` | llm-agent-tutorial | LLM Agent Tutorial / Weekly Integration: real-LLM integration tests (2) weekly + manual, environment `llm-integration` (main only), failure → auto Issue |
 | `static-analysis-ci.yml` | static-analysis-coverage-lab | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本），变异测试 + SARIF 上传 Code Scanning，partial 缺口守护，门禁自测（6 场景注入）、规则映射（CWE / CERT / MISRA）、版本回归（releases/ 基线比对） |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 7 组精确变异 + 断言守卫 + 自愈 v2 (7)，不调用 AI |
+| `dual-agent-dev-review-demo-ci.yml` | dual-agent-dev-review-demo | Dual Agent Dev Review Demo CI: 全量单元测试 (82) + 覆盖率双口径门禁 + 审查报告 schema/一致性校验 + 机械决策（零依赖，不调用 AI） |
 | `playwright-ci.yml` | playwright-demo | Playwright Demo CI: E2E/API/visual/a11y on Chromium (38 tests) |
 | `docker-tests.yml` | cicd-demo | CICD Demo / Docker Nightly: Cypress + Newman in containers |
 | `codeql-analysis.yml` | repository (JS+Python) | CodeQL Analysis: 代码语义漏洞扫描 (XSS, SQLi, path traversal) |
