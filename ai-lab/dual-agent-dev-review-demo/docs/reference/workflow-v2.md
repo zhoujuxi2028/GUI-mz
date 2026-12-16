@@ -1,5 +1,8 @@
 # 双 Agent 开发-审查工作流（Writer + Reviewer）v2
 
+> **历史素材，已被 v3 取代，不得作为规范执行。**
+> 本文是外部培训材料原文存档，仅用于溯源与差异对照；现行规范见 `docs/architecture/agent-dev-review-workflow.md`（v3，第 2 阶段产出），差异见 v3 文档的「相对 v2 的变更」章节。归档日期：2026-12-16。
+
 > v2 变更要点：Reviewer 独立复跑测试（而非只读测试代码）；报告增加机器可读 JSON；Reviewer 输入与 Writer 自我总结完全隔离；每轮基于 git commit/diff 审查；权限在环境层强制隔离并可用 git 校验；spec 编号化且每条带验收标准。
 
 ## 1. 目标

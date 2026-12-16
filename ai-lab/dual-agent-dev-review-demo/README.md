@@ -40,5 +40,7 @@ node scripts/decide.mjs  # 决策器（计划）
 |------|------|
 | 需求 | [docs/project-management/requirements.md](docs/project-management/requirements.md) |
 | 风险 | [docs/project-management/risks.md](docs/project-management/risks.md) |
-| 架构（待设计） | `docs/architecture/` |
+| 演示任务 spec（冻结） | [task-spec.md](docs/project-management/task-spec.md)、[task-user-spec.md](docs/project-management/task-user-spec.md) |
+| 架构（待设计） | `docs/architecture/`（v3 规范将取代 [v2 存档](docs/reference/workflow-v2.md)） |
 | 测试计划（待设计） | `docs/qa/test-plan.md` |
+| 例会演示稿（草稿） | [docs/guides/meeting-demo-script.md](docs/guides/meeting-demo-script.md) |
