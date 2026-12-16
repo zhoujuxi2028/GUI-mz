@@ -103,9 +103,8 @@ function main() {
     [
       '--test',
       '--experimental-test-coverage',
-      '--test-coverage-lines=80',
-      '--test-coverage-branches=70',
-      '--test-coverage-functions=75',
+      // 不传 --test-coverage-* 阈值：Node 22 会按单文件判定，scripts/*.mjs 自身覆盖率低会误判失败。
+      // 阈值统一由本脚本按「全局 + 关键模块单文件」双口径判定。
       // 必须传相对路径：绝对路径会让 Node 无法识别测试文件，覆盖率表格会混入 scripts/ 与 tests/ 自身
       ...listTestFiles(join(projectRoot, 'tests')).map((file) => relative(projectRoot, file)),
     ],
