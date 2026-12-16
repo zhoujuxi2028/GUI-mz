@@ -51,11 +51,12 @@ export function parseCoverageReport(text) {
 
   for (const rawLine of String(text).split('\n')) {
     const line = rawLine.replace(/\r$/, '');
-    if (!line.startsWith('ℹ') || !line.includes('|')) continue;
+    // 覆盖率表格前缀随 reporter 变化：spec reporter 为 ℹ，TAP（CI 非 TTY）为 #
+    if (!/^[ℹ#]/.test(line) || !line.includes('|')) continue;
 
     const cells = line.split('|');
     if (cells.length < 4) continue;
-    const nameCell = cells[0].replace(/^ℹ/, '');
+    const nameCell = cells[0].replace(/^[ℹ#]/, '');
     const indent = nameCell.match(/^\s*/)?.[0].length ?? 0;
     const name = nameCell.trim();
     const nums = cells.slice(1, 4).map((cell) => cell.trim());
