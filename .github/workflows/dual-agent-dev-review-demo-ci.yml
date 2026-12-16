@@ -38,7 +38,7 @@ jobs:
       - name: Node.js 版本
         run: node --version
       - name: 全量单元测试
-        run: node --test tests/
+        run: npm test
       - name: 覆盖率门禁（全局 + 关键模块单文件）
         run: npm run test:coverage
 

@@ -1,9 +1,23 @@
 import { spawnSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
-import { dirname, resolve } from 'node:path';
+import { existsSync, readdirSync } from 'node:fs';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+
+/**
+ * 递归列出测试文件。
+ * Node 22 的 `node --test <dir>` 会把目录当成入口模块解析（Cannot find module），
+ * 故显式展开为文件列表，保证本地 Node 26 与 CI Node 22 行为一致。
+ */
+function listTestFiles(dir) {
+  return readdirSync(dir, { withFileTypes: true })
+    .flatMap((entry) => {
+      const full = join(dir, entry.name);
+      return entry.isDirectory() ? listTestFiles(full) : entry.name.endsWith('.test.js') ? [full] : [];
+    })
+    .sort();
+}
 
 export const THRESHOLDS = { lines: 80, branches: 70, functions: 75 };
 
@@ -92,7 +106,7 @@ function main() {
       '--test-coverage-lines=80',
       '--test-coverage-branches=70',
       '--test-coverage-functions=75',
-      'tests/',
+      ...listTestFiles(join(projectRoot, 'tests')),
     ],
     { cwd: projectRoot, encoding: 'utf8' }
   );

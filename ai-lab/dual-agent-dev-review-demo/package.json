@@ -9,7 +9,7 @@
   },
   "scripts": {
     "start": "node src/user/main.js",
-    "test": "node --test tests/",
+    "test": "node --test tests/*/*.test.js",
     "test:coverage": "node scripts/check-coverage.mjs",
     "decide": "node scripts/decide.mjs",
     "validate-report": "node scripts/validate-report.mjs"
