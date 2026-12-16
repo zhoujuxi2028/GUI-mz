@@ -11,7 +11,7 @@
 
 | 角色 | 读 | 写 | 执行 | 禁止 |
 |------|----|----|------|------|
-| **Writer** | 本轮 spec、`src/<task>/`、`tests/<task>/`、`src/shared/`、架构文档 | `src/<task>/`、`tests/<task>/` | `node --test`、覆盖率命令、`git add/commit` | 改 spec、`src/shared/`、`public/`、`package.json`、`docs/`、`review-report.*`、`.github/`；评审自己的代码 |
+| **Writer** | 本轮 spec、`src/<task>/`、`tests/<task>/`、`src/shared/`（只读）、`public/`（只读，用于对齐导出名）、架构文档 | `src/<task>/`、`tests/<task>/` | `node --test`、覆盖率命令、`git add/commit` | 改 spec、`src/shared/`、`public/`、`package.json`、`docs/`、`review-report.*`、`.github/`；评审自己的代码 |
 | **Reviewer** | spec、代码、测试、架构文档、本轮 diff（代码部分） | 仅 `reviews/round-<N>/review-report.md` 与 `.json` | `node --test`、覆盖率命令 | 改任何源码/测试/配置；读取 Writer 的说明、commit message 或总结 |
 | **编排者** | 全部 + git 状态 | `docs/`、`public/`、`package.json`、`scripts/`、`tests/shared/`、`.github/`、基线 commit | `git`、越权校验、决策脚本 | 直接改任务业务代码（`src/<task>/`、`tests/<task>/`）；替 Reviewer 下结论 |
 
@@ -48,7 +48,8 @@
          提交为「基线 commit」，并记录 base=<hash>
 第 1 步  启动 Writer：按 spec 实现 src/<task>/ + tests/<task>，自测通过后 commit
 第 2 步  编排者越权校验（第 9 节），并单独核对 review-report.* 未被 Writer 改动；通过后启动 Reviewer
-第 3 步  Reviewer：独立复跑测试 → 产出 reviews/round-<N>/review-report.md 与 .json
+第 3 步  Reviewer：独立复跑测试 → 产出 reviews/<task>/round-<N>/review-report.md 与 .json
+         （轮次按任务独立计数：todo 与 user 各自从 round 1 开始，目录带任务名避免互相覆盖）
 第 4 步  编排者机械决策（第 8 节），只读 JSON：
          - PASS / PASS_WITH_NOTES → 进入人工确认
          - FAIL → 携带 JSON 启动 Writer 修复，回到第 2 步
@@ -149,7 +150,7 @@ node scripts/decide.mjs --report reviews/round-2/review-report.json \
 base=<本轮基线>
 changed=$(git diff --name-only "$base"..HEAD)
 [ -z "$changed" ] && { echo "无改动，本轮无效"; exit 1; }        # 空 diff 先判空，避免 grep 空行误判越权
-allowed='^(src/(user|todo)/|tests/(user|todo)/)$'
+allowed='^(src/(user|todo)/|tests/(user|todo)/)'   # 前缀匹配，不加 $（路径还有子层）
 violations=$(printf '%s\n' "$changed" | grep -vE "$allowed" || true)
 [ -n "$violations" ] && { echo "越权文件："; echo "$violations"; exit 1; }
 git status --porcelain   # 必须为空（除本轮已提交内容）
@@ -202,8 +203,8 @@ git status --porcelain   # 必须为空（除本轮已提交内容）
 6. 仓库外访问、进程隔离、部署能力不在审查范围
 
 输出两个文件，结论必须一致：
-- reviews/round-<N>/review-report.md（人读：总体结论、需求核对表、问题清单含 文件:行号/级别/说明/建议、测试复跑结果）
-- reviews/round-<N>/review-report.json（严格遵循第 7 节 schema）
+- reviews/<task>/round-<N>/review-report.md（人读：总体结论、需求核对表、问题清单含 文件:行号/级别/说明/建议、测试复跑结果）
+- reviews/<task>/round-<N>/review-report.json（严格遵循第 7 节 schema）
 
 硬规则：issues 中只要有 blocker，conclusion 必须为 FAIL；每个非 PASS 需求必须给出 note 说明依据；
 issues[].requirement 与 issues[].inDiff 必须填写，否则视为报告异常。
@@ -211,7 +212,7 @@ issues[].requirement 与 issues[].inDiff 必须填写，否则视为报告异常
 
 ## 12. 运行记录
 
-每轮在 `docs/runs/<日期>-round-<N>.md` 记录：base/head、越权校验结果、Reviewer 结论、决策器输出与人工决定。预跑产物（commit 链 + 双报告）随代码入库，保证报告与 commit 可相互对照。
+每轮在 `docs/runs/<日期>-<task>-round-<N>.md` 记录：base/head、越权校验结果、Reviewer 结论、决策器输出与人工决定。预跑产物（commit 链 + 双报告）随代码入库，保证报告与 commit 可相互对照。
 
 ## 13. 相对 v2 的变更
 

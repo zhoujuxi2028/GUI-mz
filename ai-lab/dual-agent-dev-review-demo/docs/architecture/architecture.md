@@ -7,7 +7,7 @@
 
 | 项 | 选择 | 说明 |
 |----|------|------|
-| 语言 / 运行时 | Node.js（本机 v26.14.0；CI 用 LTS ≥ 20） | ESM（`"type": "module"`），无构建步骤 |
+| 语言 / 运行时 | Node.js（本机 v26.14.0；CI 用 LTS，项目要求 **≥ 22.8**） | ESM（`"type": "module"`），无构建步骤 |
 | 框架 | **无** | `node:http` 自建极简路由，不使用 Express / Koa / Fastify |
 | 运行时依赖 | **0 个** | 仅内置模块：`node:http` `node:fs` `node:path` `node:crypto` `node:url` `node:test` `node:assert/strict` |
 | 存储 | JSON 文件 `data/user-data.json` | 单进程单实例；原子写（临时文件 + `rename`）；`data/` 加入 `.gitignore` |
@@ -168,7 +168,7 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 | GET | `/api/meta` | `user:list` | 200 `{ roles, orgs, posts, statuses, features }` | 401 / 403 |
 | GET | `/api/users` | `user:list` | 200 `{ items, total, page, pageSize }` | 401 / 403 |
 | POST | `/api/users` | `user:create` | 201 `user` | 400 字段错误 / 403 / 409 手机号重复 |
-| GET | `/api/users/:id` | `user:list` | 200 `user` | 404（不存在与不可见统一 404，不泄露存在性） |
+| GET | `/api/users/:id` | `user:list` | 200 `user` | 403 无 `user:list`；404（不存在与不可见统一 404，不泄露存在性） |
 | PUT | `/api/users/:id` | `user:edit` | 200 `user` | 400 / 403 / 404 / 409 |
 | POST | `/api/users/:id/status` | `user:disable` | 200 `user` | 400 非法状态 / 403 / 404 / 409 已封存 |
 | POST | `/api/users/:id/seal` | `user:seal` | 200 `user` | 403 / 404 / 409 已封存 |

@@ -102,7 +102,7 @@
 |------|------|-----------|
 | 全量单元 + 集成 | `npm test` | 是 |
 | 覆盖率门槛 | `npm run test:coverage` | 是 |
-| 报告 schema | `node scripts/validate-report.mjs reviews/round-*/review-report.json`（无匹配文件时退出非 0） | 是 |
+| 报告 schema | `node scripts/validate-report.mjs reviews/*/round-*/review-report.json`（无匹配文件时退出非 0） | 是 |
 | 双报告一致 | md 结论行与 json `conclusion` 比对 | 是 |
 | 决策器单测 | `node --test tests/shared/decide.test.js` | 是 |
 | 报红验证（一次性） | 故意改坏一条断言，确认 CI 变红后还原 | 是 |

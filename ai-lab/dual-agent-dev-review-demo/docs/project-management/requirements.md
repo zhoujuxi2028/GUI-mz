@@ -66,7 +66,7 @@
 | DAR-06 | 双模型异构 | Writer 与 Reviewer 使用不同模型，模型名写入规范表并随 commit 留痕；文档必须区分"规范声明"与"平台实际支持的按调用指定模型"，不得声称平台能力之外的强制路由 |
 | DAR-07 | 越权校验 | 每轮结束后编排者执行 `git status --porcelain` + `git diff --stat`，按**路径前缀**比对（仅允许 `src/<task>/**`、`tests/<task>/**`），发现越权即中止该轮、回滚并记录到 `docs/runs/`，本轮不得进入决策 |
 | DAR-08 | 双格式报告 | Reviewer 产出 `review-report.md`（人读）与 `review-report.json`（机器读），两者结论必须一致；JSON 必须满足 schema：`conclusion` ∈ PASS / PASS_WITH_NOTES / FAIL，`requirements[].status` ∈ PASS / FAIL / UNCOVERED，`issues[].severity` ∈ blocker / major / minor |
-| DAR-09 | 机械决策规则 | 决策器实现并可单测，规则按序判定：① 任一 issue 为 blocker → FAIL；② `testResult.passed == false` → FAIL；③ 任一需求 FAIL 时，仅当该需求所有关联 issue 为 minor 且其文件不在本轮 diff 内才允许 PASS_WITH_NOTES，否则 FAIL；④ `conclusion == PASS` 时不得存在 blocker / major；⑤ requirements 未覆盖 spec 全集时缺项按 UNCOVERED 处理 |
+| DAR-09 | 机械决策规则 | 决策器实现并可单测，规则按序判定：① 任一 issue 为 blocker → FAIL；② `testResult.passed == false` → FAIL；③ 任一需求 FAIL 时，仅当该需求所有关联 issue 为 minor 且其文件不在本轮 diff 内才允许 PASS_WITH_NOTES，否则 FAIL；④ `conclusion == PASS` 时不得存在 blocker / major；⑤ requirements 未覆盖 spec 全集时缺项按 UNCOVERED 处理，且 **UNCOVERED 一律不可降级** |
 | DAR-10 | 决策器可执行 | 决策逻辑实现为独立脚本（如 `scripts/decide.mjs`），输入 `review-report.json` + spec 需求清单 + 本轮 diff 文件列表，输出 `PASS` / `PASS_WITH_NOTES` / `FAIL` 与人类可读理由；单测覆盖 DAR-09 五条规则的正反用例，含"报告自相矛盾"（有 blocker 却写 PASS） |
 | DAR-11 | 修复循环 | 最多 3 轮；每轮 Writer 只修报告指出的问题，Reviewer 重点审查 diff 范围与回归测试；超限或连续两轮同一 blocker 未解决则升级人工，不允许自动放宽规则 |
 | DAR-12 | 预跑产物入库 | 至少完成一轮真实预跑并将产物提交：基线 commit → spec commit → 实现 commit → 修复 commit 的链式轨迹、成对双报告、`docs/runs/` 运行记录；报告与 commit 必须可相互对照 |
@@ -80,7 +80,9 @@
 | V3-1 结论三态 | 引入 `PASS_WITH_NOTES`，并规定"需求 FAIL 不得直接 PASS"的判定条件（DAR-09 ③） | v2 只约束 blocker，出现"需求 FAIL 但整体 PASS"时只能靠人工解释，规则不对称 |
 | V3-2 diff 脱敏 | 传入 Reviewer 的 diff 剔除 commit message，只保留代码变更 | v2 要求修复轮 commit 引用 issue，等于把 Writer 的自我叙述经 commit message 泄回 Reviewer，破坏隔离 |
 | V3-3 决策器代码化 | 决策规则从文档伪代码变成可执行脚本 + 单测（DAR-10） | v2 的"机械决策"依赖编排者自觉读 JSON，没有回归保护 |
-| V3-4 缺项即 UNCOVERED | requirements 必须覆盖 spec 全集，缺项按 UNCOVERED 处理（DAR-09 ⑤） | v2 未规定报告漏报需求条目时的行为 |
+| V3-4 缺项即 UNCOVERED 且不可降级 | requirements 必须覆盖 spec 全集，漏报需求按 UNCOVERED 处理并**一律不得降级**（DAR-09 ⑤） | v2 未规定漏报行为；初版降级条件依赖空集恒真（round-0 审查 ISSUE-4） |
+| V3-5 commit 规范对齐钩子 | commit 统一为 `<type>(<task>): round <N> <范围>` | 初版"第 N 轮：范围"会被根 commit-msg 拒绝（round-0 审查 ISSUE-2） |
+| V3-6 报告按任务分目录 | 报告放 `reviews/<task>/round-<N>/`，轮次按任务独立计数 | 两任务同号会互相覆盖，报告无法与 commit 对照（round-1 审查） |
 
 ### Scope
 

@@ -29,7 +29,7 @@ Node.js（ESM）· **零运行时依赖** · `node:http` 自建路由 · JSON �
 npm start                 # 启动被测应用（默认端口 3035）
 npm test                  # 全量测试（node --test）
 npm run test:coverage     # 覆盖率：全局 + 关键模块单文件（lines 80 / branches 70 / funcs 75）
-node scripts/decide.mjs   # 机械决策器（第 4 阶段落地）
+node scripts/decide.mjs   # 机械决策器（第 3 阶段落地）
 ```
 
 ## 边界声明

@@ -22,7 +22,7 @@ npm start                                # 被测应用（端口 3035）
 npm test                                 # 全量测试
 node --test tests/user/                   # 本轮任务测试（user | todo）
 npm run test:coverage                    # lines 80 / branches 70 / functions 75
-node scripts/decide.mjs --report <json>  # 机械决策（第 4 阶段）
+node scripts/decide.mjs --report <json>  # 机械决策（第 3 阶段）
 ```
 
 ## 文档

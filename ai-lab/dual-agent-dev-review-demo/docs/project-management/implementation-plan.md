@@ -46,7 +46,7 @@
 
 **验收**：`npm test` 全绿；`npm run test:coverage` 达标；`git log` 记录基线 commit hash 作为后续轮的 base。
 
-## 3. Task 1（Writer 第 1 轮）：Todo 存储
+## 3. Task 1（Writer · todo 任务第 1 轮）：Todo 存储
 
 | 文件 | 说明 |
 |------|------|
@@ -56,7 +56,7 @@
 
 **验收**：`node --test tests/todo/` 全绿；spec R1–R8 每条至少一条用例；非法 JSON 错误 message 含路径与 "JSON"。
 
-## 4. Task 2（Writer 第 2 轮）：用户管理（后端 + 纯函数）
+## 4. Task 2（Writer · user 任务第 1 轮）：用户管理（后端 + 纯函数）
 
 spec 是整份冻结契约，一轮内完成 R1–R9，避免出现大面积 UNCOVERED。页面绑定已在 Task 0 交付，本轮只实现被绑定的纯函数与服务。
 
@@ -104,18 +104,21 @@ export function confirmThen(confirmFn, message, action) {
 
 ## 6. 提交规划
 
+> 轮次按任务独立计数：todo 与 user 各自从 round 1 开始；报告放 `reviews/<task>/round-<N>/`，避免两个任务同号互相覆盖。
+
 | 顺序 | 提交内容 | 说明 |
 |------|---------|------|
 | 1 | `chore: add dual agent demo baseline` | Task 0：package.json、shared、public 全量绑定、门禁脚本、共享层测试 |
-| 2 | `feat(todo): round 1 add todo store` | Task 1，Writer 第 1 轮 |
-| 3 | `feat(user): round 1 add user management` | Task 2，Writer 第 2 轮 |
-| 4 | `feat(scripts): add review decision gate` | Task 3，第 3 阶段编排者 |
-| 5 | `docs: add round 1 review reports` | 紧随被审 commit，`docs/runs/` 记录 base/head |
-| 6 | `fix(user): round 2 address review issues` | 仅当 round 1 为 FAIL 时存在 |
-| 7 | `docs: add round 2 review reports` | 复审报告紧随修复 commit |
-| 8 | `ci: add dual agent demo workflow` | 第 4 阶段 CI 接线 |
+| 2 | `feat(todo): round 1 add todo store` | Task 1，todo 任务第 1 轮 |
+| 3 | `docs: add todo round 1 review reports` | 紧随被审 commit（`reviews/todo/round-1/`），`docs/runs/` 记 base/head |
+| 4 | `feat(user): round 1 add user management` | Task 2，user 任务第 1 轮 |
+| 5 | `docs: add user round 1 review reports` | 紧随被审 commit（`reviews/user/round-1/`） |
+| 6 | `feat(scripts): add review decision gate` | Task 3，第 3 阶段编排者 |
+| 7 | `fix(user): round 2 address review issues` | 仅当 user round 1 为 FAIL 时存在 |
+| 8 | `docs: add user round 2 review reports` | 复审报告紧随修复 commit |
+| 9 | `ci: add dual agent demo workflow` | 第 4 阶段 CI 接线 |
 
-每轮 commit 的 subject 含轮次与范围、不含评价性内容，且必须通过根 `commit-msg` 钩子（Conventional Commits，≤ 72 字符）。报告 commit 与实现 commit 相邻，保证"报告 ↔ 被审代码"可对照（DAR-12）。
+每轮 commit 的 subject 含轮次与范围、不含评价性内容，且必须通过根 `commit-msg` 钩子（Conventional Commits，≤ 72 字符）。报告 commit 紧邻其被审的实现 commit，保证"报告 ↔ 代码"可对照（DAR-12）。
 
 ## 7. 风险与回滚
 
