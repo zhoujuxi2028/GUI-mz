@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process';
 import { existsSync, readdirSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const projectRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -106,7 +106,8 @@ function main() {
       '--test-coverage-lines=80',
       '--test-coverage-branches=70',
       '--test-coverage-functions=75',
-      ...listTestFiles(join(projectRoot, 'tests')),
+      // 必须传相对路径：绝对路径会让 Node 无法识别测试文件，覆盖率表格会混入 scripts/ 与 tests/ 自身
+      ...listTestFiles(join(projectRoot, 'tests')).map((file) => relative(projectRoot, file)),
     ],
     { cwd: projectRoot, encoding: 'utf8' }
   );
