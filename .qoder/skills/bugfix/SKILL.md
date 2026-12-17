@@ -1,19 +1,19 @@
 ---
 name: bugfix
-description: 在本仓库（QA Portfolio）按「理解与重现 → 方案设计 → 验证」三步闭环修复缺陷。用于处理 issue、报错或失败用例：先写失败测试复现，再定位根因并给出最小修复方案，最后跑回归与本地门禁并创建 PR。当用户说「修这个 bug」「处理这个 issue」「复现一下这个问题」「#1234 修复一下」，或贴出 issue 链接、报错日志、失败用例时使用。
+description: 在本仓库（QA Portfolio）按「理解与重现 → 方案设计 → 验证 → 回溯改进」闭环修复缺陷。用于处理 issue、报错或失败用例：先写失败测试复现，再定位根因并给出最小修复方案，跑回归与本地门禁并创建 PR，最后回溯漏出阶段并给出可落地的改进。当用户说「修这个 bug」「处理这个 issue」「复现一下这个问题」「#1234 修复一下」，或贴出 issue 链接、报错日志、失败用例时使用。
 user-invocable: true
 argument-hint: <issue 号|URL|问题描述> [--repro-only|--plan-only]
 allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TaskCreate, TaskUpdate, Agent
 ---
 
-# Bugfix — 缺陷修复三步闭环
+# Bugfix — 缺陷修复四步闭环
 
-处理本仓库（`zhoujuxi2028/michael-zhou-qa-portfolio`）的缺陷与 bug。与 `/pr-triage` 分工：本 skill 管「issue / 报错 → 修复 PR」；已开 PR 的 CI 失败交给 `/pr-triage`。
+处理本仓库（`zhoujuxi2028/michael-zhou-qa-portfolio`）的缺陷与 bug。与 `/pr-triage` 分工：本 skill 管「issue / 报错 → 修复 PR → 回溯改进」；已开 PR 的 CI 失败交给 `/pr-triage`。
 
 ## Usage
 
 ```
-/bugfix 1084                        # 全流程：理解与重现 → 方案设计 → 验证
+/bugfix 1084                        # 全流程：理解与重现 → 方案设计 → 验证 → 回溯改进
 /bugfix <issue URL> --repro-only    # 只做第 1 步：理解与重现
 /bugfix "登录接口 500" --plan-only   # 做到第 2 步：给出方案，不改代码
 ```
@@ -41,7 +41,7 @@ allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TaskCreate, TaskUpdate, Agen
 3. **风险与边界检查**（命中先停下问用户）：
    - 目标是 `ai-lab/dual-agent-dev-review-demo/` 的任务代码（`src/<task>/`、`tests/<task>/`）→ 改用 `/dual-agent-workflow`；其 `src/shared/`、`public/`、`scripts/`、`docs/` 属共享/基线资产，改动需人工显式授权（`.qoder/rules/dual-agent-demo.md`），spec 不得自行修改。
    - 需要新增依赖、改公共行为或影响其他项目时，先说明影响面。
-   - 属于缺陷或跨项目复发 → 第 3 步补记台账。
+   - 属于缺陷或跨项目复发 → 第 4 步补记台账。
 4. `--plan-only` 在此停止并输出方案；方案较大或有多个可选方向时，先经用户确认再改代码。
 
 ## 第 3 步：验证方案
@@ -52,6 +52,23 @@ allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TaskCreate, TaskUpdate, Agen
 4. **提交与 PR**：Conventional Commits（subject ≤ 72、无结尾句号）；`bash scripts/create-pr.sh --title "<PR 标题>" --body-file <body.md>`（禁止 `--fill`/`--web`/`--editor`）。
 5. **CI 与收尾**：`gh pr checks <N> --watch --interval 10`；CI 失败转 `/pr-triage`；评论、force push、`--squash` 合并等共享写操作先经用户确认。属于缺陷或跨项目复发模式时，补记 `defect-register.md`（PDEF）与 notes 的 `cicd-defects-log.md`（DEF），编号互引。
 6. 修复循环 ≤ 3 轮；同一问题连续 2 轮未解决或范围失控 → 停下升级人工。
+
+## 第 4 步：回溯与改进（为什么没有更早暴露）
+
+修复验证通过后必做，回答三个问题：**漏在哪一阶段、为什么漏、以后怎么防**。
+
+1. **逐阶段回溯**（对照 `docs/dev-process-checklist.md`）：
+   - **需求 / 设计**：spec、设计文档、测试用例设计是否缺了这条约束（输入校验、错误映射、边界输入）？评审为什么没发现？
+   - **开发**：实现是否偏离设计？编码时本可发现吗（约定、静态检查、复用已有工具函数）？
+   - **测试**：为什么测试没拦住——没有用例 / 缺边界用例 / 断言不足 / 被跳过或未执行 / 覆盖率门槛没覆盖到该文件？
+   - 结论必须写到「阶段 + 具体缺口 + 证据」（如「测试阶段：`tests/shared/http-server.test.js` 无畸形 `%` 用例」），不写「测试不够」这类空话。
+2. **改进动作（每条都要有落点，不接受「以后注意」）**：
+   - 测试缺口 → 本次已补回归用例，并 grep 同模式调用点举一反三。
+   - 需求 / 设计缺口 → 补 spec、设计文档、测试用例设计或项目 `risks.md`。
+   - 流程 / 门禁缺口 → 更新 `docs/dev-process-checklist.md`（SSOT），按顺序同步 `.claude/skills/phase-gate/SKILL.md`、`.qoder/skills/phase-gate/SKILL.md`、`.qoder/rules/qa-portfolio.md`；**流程文件改动先经用户确认，不顺手改**。
+   - 跨项目复发或季度内同型 ≥3 次 → `defect-register.md` §4/§5 登记（PDEF）与 notes `cicd-defects-log.md`（DEF），编号互引；P0/P1 或模式触发时按 `docs/project-management/postmortems/README.md` 写 RCA / postmortem；权宜方案按 `docs/process/workaround-tracking.md` 登记。
+3. **复用现有资产，不另造流程**：`/phase-gate`（5 阶段门禁）、`/pr-triage`（CI 失败 F1–F10 与台账判定）、`/dual-agent-workflow`（Reviewer 独立复跑）、`docs/project-management/defect-tracking/`（严重度→RCA、模式追踪）、`docs/project-management/postmortems/`（季度复盘 / 专项 RCA / 问题闭环）。暂无专门的复盘 skill——回溯由本步骤固化；流程级改动走人工评审。
+4. 小 bug 可精简，但「漏出阶段 + 至少 1 条可执行改进 + 是否需记台账」三项必答；没有流程级缺口时写明「无需流程改动」及理由。
 
 ## 输出格式
 
@@ -64,6 +81,7 @@ allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TaskCreate, TaskUpdate, Agen
 | 根因 | file:line + 1–2 句 |
 | 方案 | 改动点 + 取舍 + 测试计划 |
 | 验证 | red → green、回归与门禁结果、PR 链接 |
+| 回溯 | 漏出阶段（设计/开发/测试）+ 原因 + 改进落点（文件 / issue） |
 | 待确认 | 需用户拍板的动作 |
 
 ## 硬规则
@@ -73,3 +91,4 @@ allowed-tools: Read, Grep, Glob, Bash, Write, Edit, TaskCreate, TaskUpdate, Agen
 3. **最小改动**：只修本问题，不夹带重构或无关改动；结论只信实际命令输出。
 4. **授权边界**：共享/基线资产与跨范围改动先停下问用户；`ai-lab/dual-agent-dev-review-demo/` 另遵守 `.qoder/rules/dual-agent-demo.md`。
 5. **共享写操作先确认**：评论、force push、合并等，除非用户已明确授权处理完该 issue。
+6. **回溯要落地**：不写「以后注意」；每条改进有明确落点（用例 / 文档 / 检查表 / 台账），涉及流程 SSOT 或共享资产先经用户确认。
