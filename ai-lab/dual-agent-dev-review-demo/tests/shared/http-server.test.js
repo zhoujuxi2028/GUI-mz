@@ -30,6 +30,21 @@ test('matchPath：命中路由返回参数，不命中返回 null', () => {
   assert.equal(matchPath('/api/users/:id', '/api/users/1/status'), null);
 });
 
+test('matchPath：畸形百分号编码抛 ApiError(400)，接口返回 400 而非 500', async () => {
+  assert.deepEqual(matchPath('/api/users/:id', '/api/users/%E5%BC%A0'), { id: '张' });
+  assert.throws(
+    () => matchPath('/api/users/:id', '/api/users/%zz'),
+    (error) => error instanceof ApiError && error.status === 400 && error.message === '非法路径参数',
+  );
+
+  const routes = [{ method: 'GET', path: '/api/users/:id', handler: () => ({ body: { ok: true } }) }];
+  await withServer({ routes }, async (base) => {
+    const response = await fetch(`${base}/api/users/%zz`);
+    assert.equal(response.status, 400);
+    assert.deepEqual(await response.json(), { message: '非法路径参数' });
+  });
+});
+
 test('路由：返回 JSON、自定义状态码与请求体', async () => {
   const routes = [
     {
