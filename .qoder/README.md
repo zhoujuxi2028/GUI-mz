@@ -10,6 +10,7 @@ Qoder 项目级配置索引。仓库通用规则仍以 [`../AGENTS.md`](../AGENT
 | 规则 (Rules) | [`rules/dual-agent-demo.md`](rules/dual-agent-demo.md) | `always_on`（**仅** `ai-lab/dual-agent-dev-review-demo/` 适用） | `ai-lab/dual-agent-dev-review-demo/docs/architecture/agent-dev-review-workflow.md`（v3）、`.claude/agents/dual-agent-{writer,reviewer}.md`、`scripts/decide.mjs`、`scripts/validate-report.mjs` |
 | 技能 (Skill) | [`skills/phase-gate/SKILL.md`](skills/phase-gate/SKILL.md) | `/phase-gate <1-5\|name> [project-dir]` | `docs/dev-process-checklist.md`、`docs/process/workaround-tracking.md` |
 | 技能 (Skill) | [`skills/dual-agent-workflow/SKILL.md`](skills/dual-agent-workflow/SKILL.md) | `/dual-agent-workflow <user\|todo> [--review\|--fix]` | `agent-dev-review-workflow.md`（v3）、`.claude/agents/`、`scripts/decide.mjs`、`scripts/validate-report.mjs` |
+| 技能 (Skill) | [`skills/pr-triage/SKILL.md`](skills/pr-triage/SKILL.md) | `/pr-triage <PR 号\|URL> [--diagnose-only]` | `skills/pr-triage/references/failure-patterns.md`、`.claude/agents/pr-ci-triage.md`、`scripts/check-commit-guard.sh`、`scripts/create-pr.sh`、`docs/project-management/defect-tracking/defect-register.md` |
 | 命令 (Command) | [`commands/check-pr-title.md`](commands/check-pr-title.md) | `/check-pr-title "<title>"` | `scripts/check-commit-guard.sh`、`scripts/create-pr.sh` |
 
 ## 关联关系
@@ -25,12 +26,16 @@ AGENTS.md / CLAUDE.md（通用事实来源）
         │                                         scripts/create-pr.sh
         ├── .qoder/skills/dual-agent-workflow/SKILL.md
         │                                      → scripts/decide.mjs、scripts/validate-report.mjs
+        ├── .qoder/skills/pr-triage/SKILL.md   → skills/pr-triage/references/failure-patterns.md
+        │                                        .claude/agents/pr-ci-triage.md
+        │                                        docs/project-management/defect-tracking/defect-register.md
         └── .qoder/commands/check-pr-title.md  → scripts/check-commit-guard.sh --title
                                                   scripts/create-pr.sh
 ```
 
 - `skills/phase-gate/` 是 `.claude/skills/phase-gate/SKILL.md` 的 Qoder 对应版本；Claude Code 仍读取 `.claude/`，两者互不影响。
 - `skills/dual-agent-workflow/` 与 `.claude/skills/dual-agent-workflow/SKILL.md` 正文保持一致（各保留自身元数据）；双 Agent 流程变更时按 `agent-dev-review-workflow.md`（SSOT）→ 两处 SKILL → `rules/dual-agent-demo.md` 顺序同步。
+- `skills/pr-triage/` 的失败模式决策表 `references/failure-patterns.md` 为 SSOT；`.claude/skills/pr-triage/SKILL.md` 为 Claude Code 等价入口（仅子 agent 调用方式不同），子 agent 定义在 `.claude/agents/pr-ci-triage.md`。新增失败模式只改决策表，必要时同步两处 SKILL 正文。
 - `rules/dual-agent-demo.md` 虽为 `always_on`，但正文首行即声明仅对 `ai-lab/dual-agent-dev-review-demo/` 生效；其余项目仍以 `rules/qa-portfolio.md` 为准。
 - 索引入口：`AGENTS.md` 的 “Qoder assets” 小节指向本目录，便于未启用 Qoder 自动发现的 Agent 定位这些文件。
 - 门禁规则变更时按顺序同步：`docs/dev-process-checklist.md`（SSOT）→ `.claude/skills/phase-gate/SKILL.md` 与 `.qoder/skills/phase-gate/SKILL.md`（正文保持一致，保留各自元数据）→ `.qoder/rules/qa-portfolio.md`。
