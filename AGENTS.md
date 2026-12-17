@@ -101,6 +101,8 @@ Project-level Qoder configuration lives in `.qoder/` (index: `.qoder/README.md`)
 | Rules (`always_on`) | `.qoder/rules/dual-agent-demo.md` | 仅 `ai-lab/dual-agent-dev-review-demo/` 适用 |
 | Skill | `.qoder/skills/phase-gate/SKILL.md` | `/phase-gate <phase> [project-dir]` |
 | Skill | `.qoder/skills/dual-agent-workflow/SKILL.md` | `/dual-agent-workflow <user\|todo>` |
+| Skill | `.qoder/skills/pr-triage/SKILL.md` | `/pr-triage <PR 号\|URL> [--diagnose-only]` |
+| Subagent | `.claude/agents/pr-ci-triage.md` | pr-triage 的只读日志诊断子 agent |
 | Skill | `.qoder/skills/bugfix/SKILL.md` | `/bugfix <issue 号\|URL\|问题描述> [--repro-only\|--plan-only]` |
 | Custom command | `.qoder/commands/check-pr-title.md` | `/check-pr-title "<title>"` |
 
