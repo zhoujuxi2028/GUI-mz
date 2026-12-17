@@ -57,7 +57,7 @@ Python projects (run inside the project dir, venv activated):
 | `projects/security/security-testing-demo` | black/isort/flake8 + `pytest tests/ -v`; Docker brings up Juice Shop (:3100) / ZAP (:8090) |
 | `projects/database/sql-testing-demo` | `pytest tests/ -v`; needs Docker/OrbStack running (testcontainers PostgreSQL 16) |
 | `projects/automotive/ivi-integration-lab` | `make ci` (all) · `pytest tests/ -v -m smoke\|integration\|regression` · `pytest --cov=src` |
-| `projects/automotive/diagnostics-log-triage-lab` | `make lint` · `make test` (unit + coverage gate 85%) · `make integration` · `make demo` · `make serve` (:3030); local venv Python 3.13, CI 3.11/3.12 |
+| `projects/automotive/diagnostics-log-triage-lab` | `make lint` · `make test` (unit + coverage gate 85%) · `make integration` · `make demo` · `make serve` (:3030); local venv Python 3.13, CI reads .python-version (3.13) |
 | `projects/multimedia/av-testing-demo` | `pytest -v` (19 tests; bundled ffmpeg via `imageio-ffmpeg`) |
 | `projects/quality/static-analysis-coverage-lab` | `bash scripts/gate.sh [--level A]` · `bash scripts/analyze.sh` · `bash scripts/cover.sh full\|partial` · `bash scripts/verify-linux.sh` (CI-equivalent) · `python3 -m unittest discover -s tests -p 'test_*.py'` |
 | `projects/platform/sid-iam-testing-platform` | `pytest tests/ -v` (mock services, no real SID env) |

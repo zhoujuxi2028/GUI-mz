@@ -10,10 +10,12 @@
 
 | 层级 | 位置 | 范围 | CI job（Python） |
 |------|------|------|-----------------|
-| 单元 | `tests/unit/` | 每个 `src/` 模块；规则正 / 负例；API（TestClient）；CLI（小数据、tmp 目录） | `unit-tests`（3.11 / 3.12） |
-| 集成 | `tests/integration/`（`pytestmark = pytest.mark.integration`） | eval profile 指标阈值、对抗样本、耗时、demo 端到端 | `integration`（3.11 / 3.12） |
+| 单元 | `tests/unit/` | 每个 `src/` 模块；规则正 / 负例；API（TestClient）；CLI（小数据、tmp 目录） | `unit-tests`（`.python-version`，3.13） |
+| 集成 | `tests/integration/`（`pytestmark = pytest.mark.integration`） | eval profile 指标阈值、对抗样本、耗时、demo 端到端 | `integration`（`.python-version`，3.13） |
 | 生成回归 | `out/regression/` | demo 生成的模板以子进程运行，全部通过 | `integration` |
-| 代码质量 | — | black、isort、flake8 | `code-quality`（3.12，与 Python 版本无关） |
+| 代码质量 | — | black、isort、flake8 | `code-quality`（`.python-version`，3.13） |
+
+> 2026-12-17 起 CI 三个 job 统一读取 `.python-version`（3.13），原 3.11/3.12 matrix 取消（PDEF-035）。
 
 | 目标 | 阈值 |
 |------|------|

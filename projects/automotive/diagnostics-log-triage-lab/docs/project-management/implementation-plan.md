@@ -11,7 +11,7 @@
 | 工具 | 版本 | 验证命令 |
 |------|------|---------|
 | Python（本地） | 3.13 | `python3.13 --version` |
-| Python（CI） | 3.11 / 3.12 | workflow matrix |
+| Python（CI） | 3.13 | 读取 `.python-version`（2026-12-17 起，PDEF-035） |
 | make | 任意 | `make --version` |
 | `ANTHROPIC_API_KEY` | 不需要 | 仅手动体验 DLT-10 时设置 |
 
@@ -222,11 +222,12 @@ def get_backend() -> SummaryBackend:
 
 | Job id | 显示名 | Python | 内容 |
 |--------|--------|--------|------|
-| `code-quality` | `Diagnostics Log Triage / Code Quality` | 3.12 | black、isort、flake8（与 Python 版本无关，单版本即可） |
-| `unit-tests` | `Diagnostics Log Triage / Unit Tests` | 3.11 / 3.12 | `make test`（覆盖率门禁 85%） |
-| `integration` | `Diagnostics Log Triage / Integration` | 3.11 / 3.12 | `make integration` + `make demo`；`if: always()` 上传 `out/` artifact |
+| `code-quality` | `Diagnostics Log Triage / Code Quality` | `.python-version`（3.13） | black、isort、flake8 |
+| `unit-tests` | `Diagnostics Log Triage / Unit Tests` | `.python-version`（3.13） | `make test`（覆盖率门禁 85%） |
+| `integration` | `Diagnostics Log Triage / Integration` | `.python-version`（3.13） | `make integration` + `make demo`；`if: always()` 上传 `out/` artifact |
 
 - Actions 版本与仓库现有 workflow 一致：`actions/checkout@v7`、`actions/setup-python@v7`（含 pip 缓存）、`actions/upload-artifact@v7`
+- Python 版本统一读取项目 `.python-version`；2026-12-17 由 3.11/3.12 matrix 调整（PDEF-035）
 - `paths` 过滤：本项目目录与该 workflow 文件
 - `env: DLT_LLM: "off"`；不配置任何 secret
 
