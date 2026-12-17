@@ -39,6 +39,11 @@ export function buildRoutes({ service, store, secret }) {
 
   return [
     {
+      method: 'GET',
+      path: '/api/tenants',
+      handler: () => ({ body: service.listTenants() }),
+    },
+    {
       method: 'POST',
       path: '/api/login',
       handler: ({ body }) => ({ body: service.login(body ?? {}) }),

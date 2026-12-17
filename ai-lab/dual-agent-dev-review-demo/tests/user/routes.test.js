@@ -4,6 +4,7 @@ import { mkdtempSync, writeFileSync, mkdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createHttpServer } from '../../src/shared/http-server.js';
+import { hashPassword } from '../../src/shared/password.js';
 import { buildRoutes } from '../../src/user/routes.js';
 import { createUserService } from '../../src/user/user-service.js';
 import { createUserStore } from '../../src/user/user-store.js';
@@ -40,13 +41,117 @@ async function startServer() {
     return { status: response.status, data };
   }
 
-  const login = async (phone, password = 'Demo@2026') => {
-    const result = await call('/api/login', { method: 'POST', body: { phone, password } });
+  const login = async (phone, password = 'Demo@2026', tenantId = 'tenant-1') => {
+    const result = await call('/api/login', { method: 'POST', body: { tenantId, phone, password } });
     return { ...result, token: result.data?.token };
   };
 
-  return { base, call, login, close: () => new Promise((resolve) => server.close(resolve)) };
+  return { base, call, login, store, close: () => new Promise((resolve) => server.close(resolve)) };
 }
+
+test('HTTP：GET /api/tenants 公开可达，仅返回 id 与 name', async () => {
+  const app = await startServer();
+  try {
+    const result = await app.call('/api/tenants');
+    assert.equal(result.status, 200);
+    assert.deepEqual(result.data, [
+      { id: 'tenant-1', name: '云杉科技' },
+      { id: 'tenant-2', name: '远山集团' },
+    ]);
+    for (const tenant of result.data) {
+      assert.deepEqual(Object.keys(tenant).sort(), ['id', 'name']);
+    }
+  } finally {
+    await app.close();
+  }
+});
+
+test('HTTP：登录缺 tenantId / phone / password 返回 400', async () => {
+  const app = await startServer();
+  try {
+    const cases = [
+      { phone: '13800000001', password: 'Demo@2026' },
+      { tenantId: 'tenant-1', password: 'Demo@2026' },
+      { tenantId: 'tenant-1', phone: '13800000001' },
+      {},
+    ];
+    for (const body of cases) {
+      const result = await app.call('/api/login', { method: 'POST', body });
+      assert.equal(result.status, 400);
+    }
+  } finally {
+    await app.close();
+  }
+});
+
+test('HTTP：未知租户 / 未知用户 / 密码错误统一 401 且文案为「手机号或密码错误」', async () => {
+  const app = await startServer();
+  try {
+    const cases = [
+      { tenantId: 'tenant-x', phone: '13800000001', password: 'Demo@2026' },
+      { tenantId: 'tenant-2', phone: '13800000001', password: 'Demo@2026' },
+      { tenantId: 'tenant-1', phone: '13800009999', password: 'Demo@2026' },
+      { tenantId: 'tenant-1', phone: '13800000001', password: 'Wrong@2026' },
+    ];
+    for (const body of cases) {
+      const result = await app.call('/api/login', { method: 'POST', body });
+      assert.equal(result.status, 401);
+      assert.equal(result.data.message, '手机号或密码错误');
+    }
+  } finally {
+    await app.close();
+  }
+});
+
+test('HTTP：跨租户同手机号按各自租户与密码分别登录到各自账号', async () => {
+  const app = await startServer();
+  try {
+    const data = app.store.snapshot();
+    const tenant2User = {
+      id: data.nextUserId,
+      tenantId: 'tenant-2',
+      name: '远山同号用户',
+      phone: '13800000003',
+      orgId: 'org-t2-1',
+      roleIds: [],
+      postIds: [],
+      status: 'ENABLED',
+      passwordHash: hashPassword('Other@2026'),
+      mustChangePassword: false,
+      tokenVersion: 0,
+      createdAt: '2026-12-16T00:00:00.000Z',
+      updatedAt: '2026-12-16T00:00:00.000Z',
+    };
+    data.nextUserId += 1;
+    data.users.push(tenant2User);
+    app.store.save();
+
+    const fromTenant1 = await app.login('13800000003');
+    assert.equal(fromTenant1.status, 200);
+    assert.equal(fromTenant1.data.user.id, 3);
+    assert.equal(fromTenant1.data.user.tenantId, 'tenant-1');
+
+    const fromTenant2 = await app.login('13800000003', 'Other@2026', 'tenant-2');
+    assert.equal(fromTenant2.status, 200);
+    assert.equal(fromTenant2.data.user.id, tenant2User.id);
+    assert.equal(fromTenant2.data.user.tenantId, 'tenant-2');
+    assert.equal(fromTenant2.data.user.name, '远山同号用户');
+    assert.equal(
+      (await app.call('/api/session', { token: fromTenant2.token })).data.user.tenantId,
+      'tenant-2'
+    );
+
+    // 租户与密码错配不得串号登录
+    const mismatch = await app.call('/api/login', {
+      method: 'POST',
+      body: { tenantId: 'tenant-1', phone: '13800000003', password: 'Other@2026' },
+    });
+    assert.equal(mismatch.status, 401);
+    assert.equal(mismatch.data.message, '手机号或密码错误');
+  } finally {
+    await app.close();
+  }
+});
 
 test('HTTP：登录、鉴权、列表与静态首页', async () => {
   const app = await startServer();

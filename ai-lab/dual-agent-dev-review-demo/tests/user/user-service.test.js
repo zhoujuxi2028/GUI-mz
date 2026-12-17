@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createUserService } from '../../src/user/user-service.js';
 import { createUserStore } from '../../src/user/user-store.js';
+import { hashPassword } from '../../src/shared/password.js';
 
 const signingKey = 'service-test-signing-key';
 
@@ -22,15 +23,109 @@ const isApiError = (status, keyword) => (error) =>
 
 test('R6：登录成功返回 token/features；密码错误 401；参数缺失 400', () => {
   const { service } = setup();
-  const result = service.login({ phone: '13800000001', password: 'Demo@2026' });
+  const result = service.login({ tenantId: 'tenant-1', phone: '13800000001', password: 'Demo@2026' });
   assert.equal(typeof result.token, 'string');
   assert.equal(result.user.phone, '13800000001');
+  assert.equal(result.user.tenantId, 'tenant-1');
   assert.equal(result.user.passwordHash, undefined);
   assert.equal(result.features.length, 6);
   assert.equal(result.mustChangePassword, false);
 
-  assert.throws(() => service.login({ phone: '13800000001', password: 'bad' }), isApiError(401));
+  assert.throws(
+    () => service.login({ tenantId: 'tenant-1', phone: '13800000001', password: 'bad' }),
+    isApiError(401)
+  );
   assert.throws(() => service.login({}), isApiError(400));
+});
+
+test('R6：登录缺 tenantId / phone / password 任一均 400', () => {
+  const { service } = setup();
+  const valid = { tenantId: 'tenant-1', phone: '13800000001', password: 'Demo@2026' };
+  assert.throws(() => service.login({ phone: valid.phone, password: valid.password }), isApiError(400));
+  assert.throws(() => service.login({ tenantId: valid.tenantId, password: valid.password }), isApiError(400));
+  assert.throws(() => service.login({ tenantId: valid.tenantId, phone: valid.phone }), isApiError(400));
+  assert.throws(
+    () => service.login({ tenantId: '', phone: valid.phone, password: valid.password }),
+    isApiError(400)
+  );
+  assert.throws(
+    () => service.login({ tenantId: valid.tenantId, phone: '', password: valid.password }),
+    isApiError(400)
+  );
+  assert.throws(
+    () => service.login({ tenantId: valid.tenantId, phone: valid.phone, password: '' }),
+    isApiError(400)
+  );
+});
+
+test('R6：未知租户、未知用户、密码错误统一 401 且文案一致', () => {
+  const { service } = setup();
+  const cases = [
+    { tenantId: 'tenant-x', phone: '13800000001', password: 'Demo@2026' }, // 租户不存在
+    { tenantId: 'tenant-2', phone: '13800000001', password: 'Demo@2026' }, // 租户存在但用户不属于该租户
+    { tenantId: 'tenant-1', phone: '13800009999', password: 'Demo@2026' }, // 用户不存在
+    { tenantId: 'tenant-1', phone: '13800000001', password: 'Wrong@2026' }, // 密码错误
+  ];
+  for (const input of cases) {
+    assert.throws(() => service.login(input), (error) => {
+      assert.equal(error.status, 401);
+      assert.equal(error.message, '手机号或密码错误');
+      return true;
+    });
+  }
+});
+
+test('R6：跨租户同手机号用户按各自租户与密码分别登录到各自账号', () => {
+  const { service, data, store } = setup();
+  const tenant2User = {
+    id: data.nextUserId,
+    tenantId: 'tenant-2',
+    name: '远山同号用户',
+    phone: '13800000003',
+    orgId: 'org-t2-1',
+    roleIds: [],
+    postIds: [],
+    status: 'ENABLED',
+    passwordHash: hashPassword('Other@2026'),
+    mustChangePassword: false,
+    tokenVersion: 0,
+    createdAt: '2026-12-16T00:00:00.000Z',
+    updatedAt: '2026-12-16T00:00:00.000Z',
+  };
+  data.nextUserId += 1;
+  data.users.push(tenant2User);
+  store.save();
+
+  const fromTenant1 = service.login({ tenantId: 'tenant-1', phone: '13800000003', password: 'Demo@2026' });
+  assert.equal(fromTenant1.user.id, 3);
+  assert.equal(fromTenant1.user.tenantId, 'tenant-1');
+
+  const fromTenant2 = service.login({ tenantId: 'tenant-2', phone: '13800000003', password: 'Other@2026' });
+  assert.equal(fromTenant2.user.id, tenant2User.id);
+  assert.equal(fromTenant2.user.tenantId, 'tenant-2');
+  assert.equal(fromTenant2.user.name, '远山同号用户');
+
+  // 租户与密码错配不得串号登录
+  assert.throws(
+    () => service.login({ tenantId: 'tenant-1', phone: '13800000003', password: 'Other@2026' }),
+    isApiError(401, '手机号或密码错误')
+  );
+  assert.throws(
+    () => service.login({ tenantId: 'tenant-2', phone: '13800000003', password: 'Demo@2026' }),
+    isApiError(401, '手机号或密码错误')
+  );
+});
+
+test('R6：listTenants 仅返回 id 与 name，不暴露套餐等内部字段', () => {
+  const { service } = setup();
+  const tenants = service.listTenants();
+  assert.deepEqual(tenants, [
+    { id: 'tenant-1', name: '云杉科技' },
+    { id: 'tenant-2', name: '远山集团' },
+  ]);
+  for (const tenant of tenants) {
+    assert.deepEqual(Object.keys(tenant).sort(), ['id', 'name']);
+  }
 });
 
 test('R6：禁用与封存用户无法登录，文案含对应关键字', () => {
@@ -38,11 +133,17 @@ test('R6：禁用与封存用户无法登录，文案含对应关键字', () => 
   const target = userByPhone('13800000003');
   target.status = 'DISABLED';
   store.save();
-  assert.throws(() => service.login({ phone: '13800000003', password: 'Demo@2026' }), isApiError(403, '禁用'));
+  assert.throws(
+    () => service.login({ tenantId: 'tenant-1', phone: '13800000003', password: 'Demo@2026' }),
+    isApiError(403, '禁用')
+  );
 
   target.status = 'SEALED';
   store.save();
-  assert.throws(() => service.login({ phone: '13800000003', password: 'Demo@2026' }), isApiError(403, '封存'));
+  assert.throws(
+    () => service.login({ tenantId: 'tenant-1', phone: '13800000003', password: 'Demo@2026' }),
+    isApiError(403, '封存')
+  );
 });
 
 test('R1：列表默认分页、排序与空结果', () => {
@@ -212,7 +313,7 @@ test('R7：重置密码返回初始密码、置强制改密并递增 tokenVersio
   assert.equal(target.mustChangePassword, true);
   assert.equal(target.tokenVersion, before + 1);
 
-  const login = service.login({ phone: '13800000003', password: 'Demo@2026' });
+  const login = service.login({ tenantId: 'tenant-1', phone: '13800000003', password: 'Demo@2026' });
   assert.equal(login.mustChangePassword, true);
 });
 
@@ -228,8 +329,14 @@ test('R7：改密校验旧密码、长度，成功后清除标记', () => {
   const result = service.changePassword(viewer, { oldPassword: 'Demo@2026', newPassword: 'NewPass@2026' });
   assert.equal(typeof result.token, 'string');
   assert.equal(viewer.mustChangePassword, false);
-  assert.throws(() => service.login({ phone: '13800000003', password: 'Demo@2026' }), isApiError(401));
-  assert.equal(service.login({ phone: '13800000003', password: 'NewPass@2026' }).user.id, 3);
+  assert.throws(
+    () => service.login({ tenantId: 'tenant-1', phone: '13800000003', password: 'Demo@2026' }),
+    isApiError(401)
+  );
+  assert.equal(
+    service.login({ tenantId: 'tenant-1', phone: '13800000003', password: 'NewPass@2026' }).user.id,
+    3
+  );
 });
 
 test('meta：返回角色、组织、岗位、状态与自身权限', () => {

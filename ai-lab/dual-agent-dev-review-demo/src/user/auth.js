@@ -18,9 +18,10 @@ export function createAuth({ data, store, secret }) {
     return signToken({ uid: user.id, ver: user.tokenVersion }, secret);
   }
 
-  function login({ phone, password } = {}) {
-    if (!phone || !password) throw new ApiError(400, '手机号与密码不能为空');
-    const user = data.users.find((item) => item.phone === phone);
+  function login({ tenantId, phone, password } = {}) {
+    if (!tenantId || !phone || !password) throw new ApiError(400, '租户、手机号与密码不能为空');
+    // 按 tenantId + phone 定位用户：租户不存在、用户不存在与密码错误统一 401，避免泄露账号存在性
+    const user = data.users.find((item) => item.tenantId === tenantId && item.phone === phone);
     if (!user || !verifyPassword(password, user.passwordHash)) {
       throw new ApiError(401, '手机号或密码错误');
     }
@@ -32,6 +33,11 @@ export function createAuth({ data, store, secret }) {
       features: effectiveFeatures(data, user),
       mustChangePassword: user.mustChangePassword,
     };
+  }
+
+  /** 登录页公开租户选项：仅暴露 id 与 name，不泄露套餐等内部字段（R6） */
+  function listTenants() {
+    return data.tenants.map(({ id, name }) => ({ id, name }));
   }
 
   function session(viewer) {
@@ -56,5 +62,5 @@ export function createAuth({ data, store, secret }) {
     return { token: issueToken(viewer) };
   }
 
-  return { login, session, changePassword };
+  return { login, listTenants, session, changePassword };
 }
