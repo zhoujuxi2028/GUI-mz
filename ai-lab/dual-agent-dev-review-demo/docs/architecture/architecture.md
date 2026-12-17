@@ -142,7 +142,7 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 
 ## 4. 数据流
 
-**登录**：`POST /api/login` → 找用户（按 `tenantId + phone`）→ `password.verify` → 状态检查（DISABLED / SEALED → 403）→ 签发 token（带 `ver`）→ 返回 `{ token, user, features, mustChangePassword }`。
+**登录**：`POST /api/login`（入参 `{ tenantId, phone, password }`，任一缺失 400）→ 找用户（按 `tenantId + phone`；租户/用户不存在或密码错误统一 401）→ `password.verify` → 状态检查（DISABLED / SEALED → 403）→ 签发 token（带 `ver`）→ 返回 `{ token, user, features, mustChangePassword }`。登录页租户选项来自公开接口 `GET /api/tenants`（仅 `id`、`name`）。
 
 **列表**：`GET /api/users` → token 校验（401）→ `effectiveFeatures` 含 `user:list`（否则 403）→ `visibleUserIds` 求可见集合 → 过滤（姓名/手机号包含、角色、岗位、状态 AND）→ 按 id 升序分页 → 返回 `{ items, total, page, pageSize }`。
 
@@ -185,11 +185,12 @@ src/user/routes.js ──► user-service.js ──► user-store.js ──► s
 
 ## 6. HTTP 接口契约
 
-除 `POST /api/login` 外均需 `Authorization: Bearer <token>`。
+除 `POST /api/login` 与 `GET /api/tenants` 外均需 `Authorization: Bearer <token>`。
 
 | 方法 | 路径 | 权限 | 成功 | 主要失败 |
 |------|------|------|------|---------|
-| POST | `/api/login` | 公开 | 200 `{ token, user, features, mustChangePassword }` | 400 参数缺失 / 401 凭证错误 / 403 禁用、封存 |
+| GET | `/api/tenants` | 公开 | 200 `[{ id, name }]` | — |
+| POST | `/api/login` | 公开 | 200 `{ token, user, features, mustChangePassword }` | 400 参数缺失（含 `tenantId`）/ 401 凭证错误 / 403 禁用、封存 |
 | POST | `/api/change-password` | 已登录 | 200 `{ token }` | 400 新密码不合规 / 401 旧密码错误 |
 | GET | `/api/session` | 已登录 | 200 `{ user, features, mustChangePassword }` | 401 |
 | GET | `/api/meta` | `user:list` | 200 `{ roles, orgs, posts, statuses, features }` | 401 / 403 |
