@@ -67,6 +67,7 @@ Michael Zhou's QA Portfolio - Test automation & DevOps demos.
 | 稳定性测试 | `infra/k8s-auto-testing-platform/` — K8S HPA + Chaos (42 tests) | Python, Pytest, Chaos Mesh | `k8s-auto-testing-platform/CLAUDE.md` |
 | **AI 测试** | `ai-lab/ai-testing-platform/` — AI-Powered Testing Platform (248 tests) | Python, Pytest, Rule Engine | `ai-testing-platform/CLAUDE.md` |
 | AI 测试 | `ai-lab/vibe-testing-demo/` — Vibe Testing：意图 → AI 生成 + 自愈 E2E（7 生成 + 7 自愈，AST 守卫 + 7 组精确变异门禁） | Playwright, TypeScript, Copilot CLI, Playwright MCP | `vibe-testing-demo/CLAUDE.md` |
+| AI 测试 | `ai-lab/dual-agent-dev-review-demo/` — Writer/Reviewer 双 Agent 开发-审查闭环：独立复审 + JSON 机械决策 + 强约束实测（82 用例，零依赖，CI 不调 AI） | Node.js ESM, `node:test`, zero deps | `dual-agent-dev-review-demo/CLAUDE.md` |
 | AI 测试 | `ai-lab/llm-agent-tutorial/` — LLM Agent Engineering Tutorial (42 offline + 2 integration) | Python, OpenAI-compatible API | `llm-agent-tutorial/CLAUDE.md` |
 | 集成测试 | `projects/automotive/ivi-integration-lab/` — IVI 车载集成验证实验室 (65 tests: unit + smoke + integration + regression) | Python, pytest, python-can, cantools | `ivi-integration-lab/CLAUDE.md` |
 | 集成测试 | `projects/automotive/diagnostics-log-triage-lab/` — 汽车诊断与 AI 日志分流实验室 (167 tests: 163 unit + 4 integration) | Python, pytest, scikit-learn, FastAPI | `diagnostics-log-triage-lab/CLAUDE.md` |
@@ -104,6 +105,7 @@ python3 -m venv venv && source venv/bin/activate
 | 3010 | performance-testing-platform | Grafana |
 | 3020 | k8s-auto-testing-platform | Grafana (K8S) |
 | 3030 | diagnostics-log-triage-lab | Triage API（`make serve`） |
+| 3035 | dual-agent-dev-review-demo | 用户管理演示（`npm start`） |
 | 6379 | microservice-testing-platform | Redis |
 | 8080 | k8s-auto-testing-platform | Test App |
 | 8086 | performance-testing-platform | InfluxDB |
@@ -218,12 +220,13 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `sid-iam-ci.yml` | sid-iam-testing-platform | SID IAM CI: code quality, unit tests, integration |
 | `sql-testing-demo-ci.yml` | sql-testing-demo | SQL Testing Demo CI: ruff format → unit tests → integration tests (32 tests) |
 | `ivi-integration-ci.yml` | ivi-integration-lab | IVI Integration Lab CI: lint → unit tests (43) → smoke → integration → regression (65 tests total, Python 3.11/3.12 matrix) |
-| `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Diagnostics Log Triage CI: code quality ∥ unit tests (163, coverage ≥ 85%) → integration (eval thresholds + adversarial) → demo (Python 3.11/3.12 matrix) |
+| `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Diagnostics Log Triage CI: code quality ∥ unit tests (163, coverage ≥ 85%) → integration (eval thresholds + adversarial) → demo (Python via .python-version) |
 | `av-testing-ci.yml` | av-testing-demo | AV Testing Demo CI: unit tests (19, bundled ffmpeg via imageio-ffmpeg) |
 | `llm-agent-tutorial-ci.yml` | llm-agent-tutorial | LLM Agent Tutorial CI: ruff → offline unit tests (42, coverage ≥ 80%), integration deselected, no secrets |
 | `llm-agent-integration.yml` | llm-agent-tutorial | LLM Agent Tutorial / Weekly Integration: real-LLM integration tests (2) weekly + manual, environment `llm-integration` (main only), failure → auto Issue |
 | `static-analysis-ci.yml` | static-analysis-coverage-lab | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本），变异测试 + SARIF 上传 Code Scanning，partial 缺口守护，门禁自测（6 场景注入）、规则映射（CWE / CERT / MISRA）、版本回归（releases/ 基线比对） |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 7 组精确变异 + 断言守卫 + 自愈 v2 (7)，不调用 AI |
+| `dual-agent-dev-review-demo-ci.yml` | dual-agent-dev-review-demo | Dual Agent Dev Review Demo CI: 全量单元测试 (82) + 覆盖率双口径门禁 + 审查报告 schema/一致性校验 + 机械决策（零依赖，不调用 AI） |
 | `playwright-ci.yml` | playwright-demo | Playwright Demo CI: E2E/API/visual/a11y on Chromium (38 tests) |
 | `docker-tests.yml` | cicd-demo | CICD Demo / Docker Nightly: Cypress + Newman in containers |
 | `codeql-analysis.yml` | repository (JS+Python) | CodeQL Analysis: 代码语义漏洞扫描 (XSS, SQLi, path traversal) |

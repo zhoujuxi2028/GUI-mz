@@ -81,6 +81,7 @@ Test automation, performance testing, and DevOps demonstration projects.
 |---------|-------------|------------|
 | [ai-testing-platform](./ai-lab/ai-testing-platform/) | AI-Powered Testing Platform — 智能测试用例生成 + 缺陷预测 + 脚本生成 + 代码扫描 + RAG 全链路 + 图像识别/知识图谱测试 (248 tests) | Python, Pytest, Rule Engine |
 | [vibe-testing-demo](./ai-lab/vibe-testing-demo/) | Vibe Testing — natural-language intents → Copilot CLI + Playwright MCP generate and self-heal E2E cases, guarded by AST assertion check + exact mutation gate (7 generated + 7 healed) | Playwright, TypeScript, Copilot CLI, MCP |
+| [dual-agent-dev-review-demo](./ai-lab/dual-agent-dev-review-demo/) | Dual Agent Dev Review — Writer implements against a frozen spec; Reviewer independently re-runs tests and emits md + json reports; orchestrator decides mechanically by JSON (82 tests, zero deps, CI never calls AI) | Node.js ESM, `node:test` |
 | [llm-agent-tutorial](./ai-lab/llm-agent-tutorial/) | LLM Agent Engineering Tutorial — Prompt/Context/Harness/Loop 四件套 + function-calling + Reflexion (single-file, zero runtime dependency; 42 offline + 2 integration tests) | Python, OpenAI-compatible API |
 
 ### 多媒体测试 (Multimedia Testing)
@@ -163,12 +164,13 @@ Test automation, performance testing, and DevOps demonstration projects.
 | `repo-meta-ci.yml` | repository root | Push/PR, manual | docs/workflow/JSON/shell/Markdown links 轻量校验 + actionlint workflow 语义检查 + workflow 文档同步检查 |
 | `sql-testing-demo-ci.yml` | sql-testing-demo | Push/PR | SQL Testing Demo CI: code quality (ruff) → unit tests (CRUD/queries/constraints/procedures) → integration tests (transactions/performance/reports) |
 | `ivi-integration-ci.yml` | ivi-integration-lab | Push/PR | IVI Integration Lab CI: lint → unit tests → smoke → integration → regression (65 tests, Python 3.11/3.12 matrix) |
-| `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Push/PR | Diagnostics Log Triage CI: code quality ∥ unit tests → integration → demo (167 tests, Python 3.11/3.12 matrix) |
+| `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Push/PR | Diagnostics Log Triage CI: code quality ∥ unit tests → integration → demo (167 tests, Python via .python-version) |
 | `av-testing-ci.yml` | av-testing-demo | Push/PR | AV Testing Demo CI: unit tests (19, bundled ffmpeg) |
 | `llm-agent-tutorial-ci.yml` | llm-agent-tutorial | Push/PR | LLM Agent Tutorial CI: ruff → offline unit tests (42, coverage ≥ 80%), no secrets |
 | `llm-agent-integration.yml` | llm-agent-tutorial | Weekly, manual | Real-LLM integration tests (2), environment secret (main only), failure → auto Issue |
 | `static-analysis-ci.yml` | static-analysis-coverage-lab | Push/PR | Static Analysis & Coverage CI: 严格告警 + 基线/豁免门禁 + 行/分支/MC-DC + 增量覆盖率（clang/llvm 18 固定版本）+ 变异测试 + SARIF → Code Scanning |
 | `vibe-testing-ci.yml` | vibe-testing-demo | Push/PR | Vibe Testing CI：基线 + 覆盖率 + 生成用例 v1 (7) + 7 组精确变异 + 断言守卫 + 自愈 v2 (7)，不调用 AI |
+| `dual-agent-dev-review-demo-ci.yml` | dual-agent-dev-review-demo | Push/PR | Dual Agent Dev Review Demo CI: 全量单元测试 (82) + 覆盖率双口径 + 审查报告 schema/一致性 + 机械决策（零依赖，不调用 AI） |
 | `playwright-ci.yml` | playwright-demo | Push/PR | Playwright Demo CI: Chromium E2E/API/visual/a11y (38 tests) |
 | `api-testing-ci.yml` | api-testing-demo | Push/PR | Validate Postman collections → Newman tests (316 assertions) |
 | `microservice-ci.yml` | microservice-testing-platform | Push/PR, manual | Microservice Testing CI: code quality + unit/contract/integration/e2e/observability tests (138 tests) |

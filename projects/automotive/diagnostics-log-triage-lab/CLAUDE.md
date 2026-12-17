@@ -40,7 +40,7 @@ make serve         # FastAPI，端口 3030
 
 ## 约定
 
-- 本地 venv 用 Python 3.13（`python3.13 -m venv venv`）；CI 以 3.11/3.12 为准
+- 本地 venv 用 Python 3.13（`python3.13 -m venv venv`）；CI 读取 `.python-version`（3.13），与本地一致
 - 数据只用合成 / 脱敏样例，不入库任何真实日志
 - 默认分流路径必须确定性可复现；Claude 后端可选，测试中一律 mock
 - 文档不写公司名 / 岗位 JD

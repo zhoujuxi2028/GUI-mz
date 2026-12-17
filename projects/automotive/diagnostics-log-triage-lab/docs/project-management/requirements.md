@@ -43,7 +43,7 @@
 | DLT-12 | triage 报告（Markdown + JSON）+ 指标计算 | FR | P1 | 报告含协议故障标签、聚类、分流、指标 | Proposed |
 | DLT-13 | FastAPI 薄层：`POST /triage`、`GET /clusters`、`GET /health`，与 CLI 共用核心 | FR | P2 | TestClient 覆盖每个端点（含 4xx） | Proposed |
 | DLT-14 | `make demo` 一键：生成数据 → 解析 → 分流 → 报告 → 回归模板 | NFR | P1 | 干净 venv 一条命令跑通 | Proposed |
-| DLT-15 | 独立 CI workflow：lint + 测试，Python 3.11/3.12 matrix | NFR | P1 | GitHub Actions 绿灯 | Proposed |
+| DLT-15 | 独立 CI workflow：lint + 测试，Python 版本读取 `.python-version` 统一声明 | NFR | P1 | GitHub Actions 绿灯 | Proposed |
 
 ## 需求清单 — Phase 2（登记，不展开）
 
@@ -103,7 +103,7 @@
 
 | 项 | 结果 |
 |----|------|
-| Python | 本机 3.15.2 / 3.13.12；CI 3.11 / 3.12 |
+| Python | 本机 3.15.2 / 3.13.12；CI 读取 `.python-version`（3.13） |
 | 依赖（wheel 安装 dry-run，3.15 与 3.13 venv） | scikit-learn、fastapi、httpx、cantools、python-can、anthropic 均可装 |
 | `ANTHROPIC_API_KEY` | 未设置 → 符合「可选后端」设计，CI 不依赖 |
 | 可复用参考 | `ivi-integration-lab`（cantools DBC、python-can 用法），不跨项目 import |

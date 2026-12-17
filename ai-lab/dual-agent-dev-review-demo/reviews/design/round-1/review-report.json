@@ -1,0 +1,161 @@
+{
+  "round": 1,
+  "task": "design",
+  "base": null,
+  "head": "fc149574",
+  "conclusion": "FAIL",
+  "requirements": [
+    {
+      "id": "DAR-01",
+      "status": "PASS",
+      "note": "接口契约已按 round-0 ISSUE-5 收敛为读 404 / 写 403（architecture.md:171、:188-189），TC-USER-13c 已补；遗留两处 minor：§1 表仍写「CI 用 LTS ≥ 20」与 §1.1 的 Node ≥ 22.8 冲突（ISSUE-4），GET /api/users/:id 失败列缺 403（ISSUE-7）"
+    },
+    {
+      "id": "DAR-02",
+      "status": "PASS",
+      "note": "task-user-spec v4 已将 R1 空结果改为接口断言（total === 0 / items 空数组）、R7 改为可断言的 message 口径（含初始密码 / 含「改密」），DOM 文案转入 test-plan §5 人工核对清单；TC-USER-06b、TC-USER-13b 补齐 R3 默认状态与 R8 降级分支"
+    },
+    {
+      "id": "DAR-03",
+      "status": "PASS",
+      "note": "public/ 全量绑定改由 Task 0 编排者交付（implementation-plan.md:27），角色矩阵补授 public/、package.json、scripts/、tests/shared/、.github/（workflow.md:16），Writer 只写任务目录；commit 格式统一为 feat(<task>): round N <范围> 并通过根 commit-msg 校验。遗留 minor：Writer 读范围不含 public/，但要求导出名与 app.js 调用一致（ISSUE-5）"
+    },
+    {
+      "id": "DAR-04",
+      "status": "PASS",
+      "note": "Reviewer 只读范围、独立复跑、安全审查项与断言质量判定未变，且 prompt 模板中的输出路径与报告目录约定一致"
+    },
+    {
+      "id": "DAR-05",
+      "status": "PASS",
+      "note": "diff 脱敏、只传代码路径、不提供 git log / commit message 的规则保持；编排者单独核对 review-report.* 未被 Writer 改动（workflow.md:50、:158）"
+    },
+    {
+      "id": "DAR-06",
+      "status": "PASS",
+      "note": "workflow §3 改为 Writer / Reviewer 两列模型表并保留「平台不支持逐次指定模型」的如实表述，schema 将 reviewer.agent / reviewer.model 标为必填非空字符串（workflow.md:22-28、:116）"
+    },
+    {
+      "id": "DAR-07",
+      "status": "FAIL",
+      "note": "越权白名单正则改为 ^(src/(user|todo)/|tests/(user|todo)/)$，行尾锚定使真实文件路径全部不命中，实测 4 条真实路径全部被 grep -vE 输出 → 每轮都判越权并 exit 1，Writer 第 1 轮即被中止（ISSUE-1，blocker）。round-0 的原始正则未加行尾锚定，本次为收紧而引入回归"
+    },
+    {
+      "id": "DAR-08",
+      "status": "PASS",
+      "note": "schema 增补 task（user/todo/design）与 round 起始值约束、UNCOVERED 不可降级说明、reviewer 字段必填约束；md/json 结论一致性要求与 validate-report 校验项保持"
+    },
+    {
+      "id": "DAR-09",
+      "status": "PASS",
+      "note": "规则 4 已改为 UNCOVERED 一律不可降级，PoC-02 C7 期望同步改为 FAIL 并重跑 10/10，risks RSK-DAR-014、implementation-plan Task 3、test-plan TC-GATE-03 四处一致；遗留 minor：requirements DAR-09 正文与 V3 增量表未回写该收紧（ISSUE-6）"
+    },
+    {
+      "id": "DAR-10",
+      "status": "PASS",
+      "note": "决策器、validate-report 及单测前移到第 3 阶段（implementation-plan.md:87-95），第 4 阶段只做 CI 接线与报红验证；decide.mjs 明确 UNCOVERED 不可降级、退出码 0/2/3/4 与 PoC-02 一致。遗留 minor：README:32 与 CLAUDE.md:25 仍写「第 4 阶段」（ISSUE-3）"
+    },
+    {
+      "id": "DAR-11",
+      "status": "PASS",
+      "note": "修复循环 ≤ 3 轮、同一 blocker 连续两轮未解决即升级、修复轮只改报告指出的问题，规则未被放宽"
+    },
+    {
+      "id": "DAR-12",
+      "status": "FAIL",
+      "note": "修复 commit 已补入提交链（implementation-plan.md:114-115），但轮次语义仍未闭合：:59 写「Writer 第 2 轮」而 :111 提交为 round 1；报告目录 reviews/round-<N>/ 不含 task 维度，todo 与 user 同为 round 1 会落到同一路径互相覆盖，decide/validate 命令亦只能看到一个任务，DAR-12 要求的「报告与 commit 可相互对照」无法机械成立（ISSUE-2，major）"
+    },
+    {
+      "id": "DAR-13",
+      "status": "PASS",
+      "note": "test-plan §6 与 implementation-plan Task 4 仍只列确定性校验，明确不调用模型、禁止 continue-on-error 与 || true、含一次性报红验证；validate-report 无匹配报告时退出非 0，避免空跑绿灯"
+    },
+    {
+      "id": "DAR-14",
+      "status": "PASS",
+      "note": "工作流规范（角色矩阵、流程、schema、双 prompt 模板）齐备，README 标注个人演示项目与边界声明；遗留 minor：README/CLAUDE.md 的阶段描述与「3 条命令」表述待收尾收敛（ISSUE-3）"
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-1",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 152,
+      "severity": "blocker",
+      "requirement": "DAR-07",
+      "inDiff": false,
+      "message": "白名单正则 allowed='^(src/(user|todo)/|tests/(user|todo)/)$' 的行尾锚定要求整行以任务目录结尾，真实文件路径（src/todo/todo-store.js、src/user/ui/can.js、tests/user/user.test.js）全部不命中，grep -vE 会输出所有文件 → 每轮都被判越权并 exit 1，Writer 第 1 轮即中止。实测：printf 上述 4 条路径 | grep -vE 该正则 → 4 行全部输出。round-0 的原正则未加 $（仅 reviews 分支锚定），本次收紧引入回归",
+      "suggestion": "去掉行尾锚定保留前缀语义：allowed='^(src/(user|todo)/|tests/(user|todo)/)'；文档附自检样例（src/todo/x.js 通过，public/app.js 与 reviews/round-1/review-report.json 被拒），并把脚本固化为 scripts/check-scope.sh 加 3 条单测"
+    },
+    {
+      "id": "ISSUE-2",
+      "file": "docs/project-management/implementation-plan.md",
+      "line": 111,
+      "severity": "major",
+      "requirement": "DAR-12",
+      "inDiff": false,
+      "message": "轮次语义未闭合：:59 标题写「Task 2（Writer 第 2 轮）」，:111 提交写 feat(user): round 1 add user management，同一文件两处矛盾；报告目录 reviews/round-<N>/（workflow.md:51、:205-206）不含 task 维度，todo 与 user 同为 round 1 会写入同一 review-report.json 互相覆盖，validate-report.mjs reviews/round-*/review-report.json 与 decide.mjs --report reviews/round-2/... 也只能看到一个任务的报告；:118 声称「报告 commit 与实现 commit 相邻」但表中 todo 实现（#2）与其报告（#5）之间夹着 user 实现（#3）与决策器（#4）",
+      "suggestion": "明确轮次按 task 独立计数，报告路径改为 reviews/<task>/round-<N>/（或 round-<N>-<task>），同步 workflow §6/§7/§11、impl-plan 提交规划与 decide/validate 命令示例；:59 与 :111 统一编号；:118 的相邻表述按实际表调整或重排提交顺序"
+    },
+    {
+      "id": "ISSUE-3",
+      "file": "README.md",
+      "line": 32,
+      "severity": "minor",
+      "requirement": "DAR-10",
+      "inDiff": false,
+      "message": "决策器已前移到第 3 阶段（implementation-plan.md:87-95），但 README:32 仍写「机械决策器（第 4 阶段落地）」，CLAUDE.md:25 同样写「机械决策（第 4 阶段）」，会误导阶段门禁判断",
+      "suggestion": "两处改为「第 3 阶段交付」，与 implementation-plan Task 3 对齐；CLAUDE.md:7 的「spec.md」也建议改为两份 spec 的实际文件名"
+    },
+    {
+      "id": "ISSUE-4",
+      "file": "docs/architecture/architecture.md",
+      "line": 10,
+      "severity": "minor",
+      "requirement": "DAR-01",
+      "inDiff": false,
+      "message": "§1 技术栈表仍写「CI 用 LTS ≥ 20」，与本文件 §1.1（:49）及 implementation-plan.md:10、test-plan.md:23 要求的 Node ≥ 22.8（--test-coverage-* 阈值参数起点）冲突；若按 §1 用 Node 20 接 CI，覆盖率阈值门槛不可用",
+      "suggestion": "统一为「Node ≥ 22.8，CI 固定 22.x/24.x LTS」，消除同一文档内的两套版本口径"
+    },
+    {
+      "id": "ISSUE-5",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 14,
+      "severity": "minor",
+      "requirement": "DAR-03",
+      "inDiff": false,
+      "message": "Writer 的「读」范围不含 public/，但 implementation-plan.md:71 要求 src/user/ui/* 的导出名「必须与 Task 0 的 public/app.js 调用一致」——Writer 读不到该文件，只能靠 architecture §8 推断，而 §8 未给出「函数 → 所属文件」映射，导出名对不上时会在演示阶段才发现",
+      "suggestion": "把 public/（只读）加入 Writer 读范围，或在 architecture §8 增「所属文件」一列并与 implementation-plan.md:71 的文件清单一一对应，删除需要跨权限核对的表述"
+    },
+    {
+      "id": "ISSUE-6",
+      "file": "docs/project-management/requirements.md",
+      "line": 69,
+      "severity": "minor",
+      "requirement": "DAR-09",
+      "inDiff": false,
+      "message": "规范已把 UNCOVERED 收紧为「一律不可降级」，但 DAR-09 正文仍只有 5 条（⑤ 仅写「缺项按 UNCOVERED 处理」），:76-83 的「相对 v2 增量」表也未登记 V3-6（UNCOVERED 不可降级）与 V3-7（commit 规范对齐钩子），需求作为上位依据落后于本轮修复",
+      "suggestion": "DAR-09 ⑤ 补「缺项判 UNCOVERED 且不可降级（→ FAIL）」，增量表补 V3-6/V3-7 两行"
+    },
+    {
+      "id": "ISSUE-7",
+      "file": "docs/architecture/architecture.md",
+      "line": 171,
+      "severity": "minor",
+      "requirement": "DAR-01",
+      "inDiff": false,
+      "message": "GET /api/users/:id 的「主要失败」列只写 404，未写「无 user:list 权限 → 403」，与 §7（:188）403 语义及 user R9「无权限访问接口返回 403」不一致，接口契约对权限失败仍不完整",
+      "suggestion": "该行失败列补「401 / 403 无 user:list / 404 不存在或不可见」，与同表其他行写法对齐"
+    }
+  ],
+  "testResult": {
+    "command": "n/a (design review)",
+    "passed": true,
+    "summary": "设计阶段复审，无代码可执行：未运行项目测试。已实际验证越权白名单正则对真实路径的匹配行为（4 条真实路径全部被判越权，确认 blocker），并核对 commit-msg 正则与新提交格式、Node ≥ 22.8 覆盖率 flag 可用性、端口 3035 未在根端口表占用"
+  },
+  "reviewer": {
+    "agent": "reviewer-subagent",
+    "model": "平台默认（不可按调用指定）",
+    "date": "2026-12-16"
+  }
+}

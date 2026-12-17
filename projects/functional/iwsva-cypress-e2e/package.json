@@ -22,7 +22,7 @@
   "license": "ISC",
   "type": "commonjs",
   "devDependencies": {
-    "cypress": "^16.5.0"
+    "cypress": "^16.5.1"
   },
   "dependencies": {
     "ini": "^7.0.0",

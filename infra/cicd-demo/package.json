@@ -44,12 +44,12 @@
   "license": "MIT",
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "cypress": "^16.5.0",
+    "cypress": "^16.5.1",
     "eslint": "^10.16.0",
-    "eslint-plugin-cypress": "^7.2.0",
+    "eslint-plugin-cypress": "^7.2.1",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.6.3",
+    "lint-staged": "^17.7.0",
     "newman": "^6.2.3",
     "newman-reporter-htmlextra": "^1.23.0"
   },

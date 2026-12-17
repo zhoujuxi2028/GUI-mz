@@ -1,0 +1,211 @@
+{
+  "round": 0,
+  "task": "design",
+  "base": null,
+  "head": null,
+  "conclusion": "FAIL",
+  "requirements": [
+    {
+      "id": "DAR-01",
+      "status": "PASS",
+      "note": "architecture.md 第 1/2/5 节覆盖零依赖、node:http、端口 3035、种子数据与 data/ 复位；端口未在根 CLAUDE.md 端口表中占用。接口契约存在 403/404 矛盾（ISSUE-5）与覆盖率门禁可执行性问题（ISSUE-11），但需求本身已被设计覆盖"
+    },
+    {
+      "id": "DAR-02",
+      "status": "FAIL",
+      "note": "R7「重置成功有明确反馈」「提示明确」、R1「共 0 条」属主观或 DOM 层表述，与 architecture.md 声明「app.js 薄绑定无自动化覆盖」冲突（ISSUE-12）；user R3「状态默认启用」与 R8「SELF/ALL/CUSTOM 降级仅本人」在 test-plan 中无用例（ISSUE-10）"
+    },
+    {
+      "id": "DAR-03",
+      "status": "FAIL",
+      "note": "角色矩阵与 prompt 已定义读写范围，但 public/app.js 归属矛盾（implementation-plan.md:72 归 Writer，workflow §2/§9 与 architecture §10 禁止 Writer 触碰 public/，ISSUE-1），且 commit message 规则与根 .husky/commit-msg 冲突（ISSUE-2），Writer 无法按文档无歧义开工"
+    },
+    {
+      "id": "DAR-04",
+      "status": "PASS",
+      "note": "workflow §2 矩阵与 §11 prompt 明确只读范围、必须独立复跑、安全审查项（注入/路径穿越/敏感信息泄露/越权/手机号唯一性）、断言质量判定（是否断言具体值、是否存在只断言不抛错）"
+    },
+    {
+      "id": "DAR-05",
+      "status": "PASS",
+      "note": "workflow §4 五条落实：仅文件与 git 对象通信、diff 只取 src/<task>/ 与 tests/<task>/、不提供 git log 与 commit message、以 Reviewer 复跑为准、Writer commit message 不含评价"
+    },
+    {
+      "id": "DAR-06",
+      "status": "PASS",
+      "note": "workflow §3 如实写「本环境不支持逐次调用强制指定模型」，异构仅为规范声明的目标态，未夸大为强制路由；遗留：规范表缺「角色-模型名」列，schema 的 reviewer.model 无取值约束（ISSUE-9，minor）"
+    },
+    {
+      "id": "DAR-07",
+      "status": "FAIL",
+      "note": "workflow §9 命令可执行，但白名单正则包含 reviews/round-*/review-report.*，使 Writer 轮次可合法改报告，与 DAR-03 及 §2 矩阵冲突；且 grep -vE 在空 diff 时输出空行导致误判越权（ISSUE-3）"
+    },
+    {
+      "id": "DAR-08",
+      "status": "PASS",
+      "note": "workflow §7 定义三态 conclusion、三级 severity、requirements[].status，字段约束表覆盖 note/inDiff/requirement/testResult；遗留：未枚举 task 取值与 round 起始值，round=0 与 task=design 属 schema 之外的取值，建议收尾补齐（未单列 issue 以控制问题数量）"
+    },
+    {
+      "id": "DAR-09",
+      "status": "FAIL",
+      "note": "五条规则与 DAR-09 逐条对应，规则 4 的 FAIL 分支已按 PoC-02 C10 收紧；但 UNCOVERED 降级条件为「该需求关联文件均不在本轮 diff」，漏报需求没有 issue 与 file，空集使 every() 恒真，缺陷可静默降级为 PASS_WITH_NOTES（ISSUE-4）"
+    },
+    {
+      "id": "DAR-10",
+      "status": "PASS",
+      "note": "scripts/decide.mjs 独立脚本 + 五条规则正反用例 + 报告自相矛盾用例，退出码 0/2/3/4 与 PoC-02 一致；遗留：Task 3 排在「第 4 阶段」，与 Stage 4 不写新测试的门禁冲突（ISSUE-8，major）"
+    },
+    {
+      "id": "DAR-11",
+      "status": "PASS",
+      "note": "workflow §6 第 5 步与 §8：修复循环 ≤ 3 轮、同一 blocker 连续两轮未解决即升级人工、不允许自动放宽规则；修复轮只改报告指出的问题（§10 约束、§11 任务 5）"
+    },
+    {
+      "id": "DAR-12",
+      "status": "FAIL",
+      "note": ".gitignore 计划忽略 reviews/，与「成对双报告入库」及 CI 校验 reviews/round-*/review-report.json 冲突（ISSUE-6）；提交规划仅 5 条 commit，缺 DAR-12 明确要求的修复 commit 与 spec commit，报告在最后一条 docs commit 一次性加入，无法形成报告与 commit 相互对照的链式轨迹（ISSUE-7）"
+    },
+    {
+      "id": "DAR-13",
+      "status": "PASS",
+      "note": "test-plan §6 与 implementation-plan Task 3 只列确定性校验（业务单测、覆盖率、schema、双报告一致、决策器单测），明确不调用模型、禁止 continue-on-error 与 || true，第 4 阶段含报红验证"
+    },
+    {
+      "id": "DAR-14",
+      "status": "PASS",
+      "note": "workflow §2/§6/§7/§10/§11 构成可复用规范（角色权限矩阵、流程、JSON schema、双 prompt 模板）；README 标注「个人演示项目」并列出边界声明。遗留：README 现列 4 条命令且标注「随第 3 阶段落地」，尚未收敛到 3 条命令可复现，属收尾阶段收敛项"
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-1",
+      "file": "docs/project-management/implementation-plan.md",
+      "line": 72,
+      "severity": "blocker",
+      "requirement": "DAR-03",
+      "inDiff": false,
+      "message": "public/app.js 与 public/index.html 被列为 Writer 第 2 轮交付物（登录、列表、筛选、弹窗、行内操作薄绑定），但 workflow §2 把 public/ 列入 Writer 禁止项、§9 越权白名单不含 public/、architecture §10 声明 public/ 由基线提供、Task 0 又称业务调用留给 Task 2/3 补全。写了就是越权中止本轮，不写则 R1/R2/R9 的页面绑定无人交付。同类问题：编排者写权限只含 docs/runs/、docs/ 与 spec，Task 3 的 scripts/*.mjs、tests/shared/decide.test.js、.github/workflows/*.yml 在角色矩阵中无归属",
+      "suggestion": "二选一并三处同步：① 由编排者在 Task 0 一次性完成 public/ 全部绑定，Writer 只写 src/<task>/（推荐，白名单保持最窄）；② 将 public/app.js 纳入 Writer 可写范围，同步 workflow §2/§9 与 architecture §10。同时为编排者补授 scripts/、.github/、tests/shared/ 写权限"
+    },
+    {
+      "id": "ISSUE-2",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 34,
+      "severity": "blocker",
+      "requirement": "DAR-03",
+      "inDiff": false,
+      "message": "workflow §4.5 与 §10 第 3 条要求 commit message 只写「第 N 轮：<变更范围>」，而 implementation-plan §6 按 Conventional Commits 规划提交（feat: implement todo store per spec），根 .husky/commit-msg 正则只接受 <type>(<scope>)?: <subject>。Writer 照 prompt 写「第 1 轮：todo 存储」会被钩子直接拒绝，一轮一 commit 无法完成",
+      "suggestion": "统一为 conventional 形态并保留「只写轮次与范围、不含评价」的约束，例如 feat(todo): round1 add todo store；同步修改 workflow §4.5、§10 第 3 条、§13 与 implementation-plan §6 的示例，并在 prompt 中给出 commit 示例"
+    },
+    {
+      "id": "ISSUE-3",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 147,
+      "severity": "major",
+      "requirement": "DAR-07",
+      "inDiff": false,
+      "message": "越权白名单正则包含 reviews/round-[0-9]+/review-report\\.(md|json)$，让 Writer 轮次 diff 可合法包含报告文件，与 DAR-03「Writer 禁止改 review-report.*」及 §2 角色矩阵冲突；另外 echo \"$changed\" | grep -vE \"$allowed\" 在 diff 为空时会输出一个空行并返回 0，被误判为越权",
+      "suggestion": "白名单收窄为 ^(src/(user|todo)/|tests/(user|todo)/)；报告文件由编排者单独比对；空 diff 先判空再执行 grep，并在脚本中显式输出被拒路径"
+    },
+    {
+      "id": "ISSUE-4",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 132,
+      "severity": "major",
+      "requirement": "DAR-09",
+      "inDiff": false,
+      "message": "规则 4 的 UNCOVERED 降级条件写「该需求关联文件均不在本轮 diff」，但漏报需求没有 issues[]，也就没有 file 可查，集合为空使 every() 恒真，可直接降级为 PASS_WITH_NOTES；这与 PoC-02 C10 已修复的 FAIL 分支空集漏洞同型，且 C8（漏报且 diff 触碰 → FAIL）依赖的正是不存在的关联文件",
+      "suggestion": "UNCOVERED 一律按 FAIL 处理（最简），或要求提供 spec 行号与期望覆盖文件清单并与 git diff --name-only 求交；追加一条决策器单测（漏报需求且无任何 issue → FAIL）并同步 test-plan TC-GATE-03 真值表条数"
+    },
+    {
+      "id": "ISSUE-5",
+      "file": "docs/architecture/architecture.md",
+      "line": 167,
+      "severity": "major",
+      "requirement": "DAR-01",
+      "inDiff": false,
+      "message": "不可见用户的单条查询状态码自相矛盾：§6 写 GET /api/users/:id 失败为「403 数据范围外 / 404」，§7 又把 403 定义为数据范围外、404 定义为用户不存在或不在可见范围；test-plan TC-USER-13 只覆盖列表级过滤，无单条查询用例，Writer 无法确定实现、Reviewer 无法判定",
+      "suggestion": "择一并同步 §6/§7：建议不可见目标返回 404（不泄露存在性），数据范围外的显式写操作返回 403；test-plan 增加对应用例（DEPT 查看者 GET 他部门用户 → 404）"
+    },
+    {
+      "id": "ISSUE-6",
+      "file": "docs/project-management/implementation-plan.md",
+      "line": 28,
+      "severity": "major",
+      "requirement": "DAR-12",
+      "inDiff": false,
+      "message": "Task 0 的 .gitignore 计划忽略 reviews/，仅以「仅保留已提交的预跑轮次时例外」这句不可执行的措辞兜底；而 DAR-12 要求成对双报告入库，CI 又要校验 reviews/round-*/review-report.json。实际后果是报告默认不可提交、CI 的 glob 无文件可校验（校验空跑仍绿）",
+      "suggestion": "预跑轮次目录（round-1、round-2 等）不忽略并入库，只忽略本地临时目录（如 reviews/tmp/）；validate-report.mjs 在未匹配到任何报告时退出非 0，避免空跑绿灯"
+    },
+    {
+      "id": "ISSUE-7",
+      "file": "docs/project-management/implementation-plan.md",
+      "line": 99,
+      "severity": "major",
+      "requirement": "DAR-12",
+      "inDiff": false,
+      "message": "提交规划仅 5 条（基线/todo/user/决策器与 CI/预跑报告），DAR-12 要求的「基线 commit → spec commit → 实现 commit → 修复 commit」链式轨迹缺 spec commit 与修复 commit；预跑双报告在最后一条 docs commit 一次性加入，与所审查的实现 commit 之间隔着决策器与 CI 提交，无法说明哪份报告对应哪次修复",
+      "suggestion": "补全提交链：基线 → spec 冻结 → 实现（round 1/2）→ 决策器与 CI → round N 报告 → 修复 commit → round N+1 报告，每份报告紧随其被审 commit，并在 docs/runs/ 记录 base/head 以便对照"
+    },
+    {
+      "id": "ISSUE-8",
+      "file": "docs/project-management/implementation-plan.md",
+      "line": 88,
+      "severity": "major",
+      "requirement": "DAR-10",
+      "inDiff": false,
+      "message": "Task 3（scripts/decide.mjs、tests/shared/decide.test.js、CI workflow）被标注为「第 4 阶段」，而 5 阶段门禁明确 Stage 4 不写新测试、只做运行与验证；同时 DAR-11/DAR-12 的修复循环与预跑依赖决策器，阶段边界被拉乱",
+      "suggestion": "把决策器、validate-report.mjs 及其单测前移到第 3 阶段（编排者任务），第 4 阶段只保留 CI 接线、报红验证与实跑证据；同步修正 test-plan §6 的「第 4 阶段落地」表述"
+    },
+    {
+      "id": "ISSUE-9",
+      "file": "docs/architecture/agent-dev-review-workflow.md",
+      "line": 22,
+      "severity": "minor",
+      "requirement": "DAR-06",
+      "inDiff": false,
+      "message": "DAR-06 要求模型名写入规范表并随 commit 留痕，但 §3 只有目标/当前落地/变更规则三行，没有角色-模型名列；schema 的 reviewer.model 也无取值约束（示例为「由平台配置决定」），无法据此证明模型变更已留痕",
+      "suggestion": "§3 增补 Writer 模型（当前）/ Reviewer 模型（当前）两列，取值允许「平台默认（不可按调用指定）」；reviewer.agent 与 reviewer.model 在 §7 字段约束表中标为必填字符串"
+    },
+    {
+      "id": "ISSUE-10",
+      "file": "docs/qa/test-plan.md",
+      "line": 53,
+      "severity": "major",
+      "requirement": "DAR-02",
+      "inDiff": false,
+      "message": "spec 验收点在 test-plan 中缺对应用例：user R3 的「状态默认启用」与角色/岗位非必填无任何 TC 断言；user R8 的「配置为 SELF/ALL/CUSTOM 的角色按仅本人降级」在 permissions.visibleUserIds 中必须实现，却无用例覆盖该分支，导致实现漂移且审查无据",
+      "suggestion": "补 TC-USER-06b（缺省 status → ENABLED、roleIds/postIds 可空）与 TC-USER-13b（角色配置为 SELF/ALL/CUSTOM → 仅返回本人），并把 R3/R8 验收条目与 TC 编号双向登记"
+    },
+    {
+      "id": "ISSUE-11",
+      "file": "docs/qa/test-plan.md",
+      "line": 20,
+      "severity": "major",
+      "requirement": "DAR-01",
+      "inDiff": false,
+      "message": "覆盖率门禁可执行性不足：test-plan 写 --test-coverage-*、architecture §1.1 写 --experimental-test-coverage、implementation-plan 前置条件写「CI LTS ≥ 20，需支持 --test-coverage-lines」，三处写法不一且未锁定实际最低 Node 版本；关键模块清单写死 src/user/* 与 src/todo/*，但 Task 1（Todo 轮）时 src/user/ 尚不存在，check-coverage.mjs 遇缺失文件的行为未定义，而 Writer prompt 要求每轮 npm run test:coverage 必须达标",
+      "suggestion": "统一为具体 flag 组合（如 node --test --test-coverage-lines=80 --test-coverage-branches=70 --test-coverage-functions=75）并写明确切最低 Node 版本；明确「关键模块文件不存在时跳过并输出 skipped」，为 TC-GATE-01/02 增加「清单含未实现模块」用例"
+    },
+    {
+      "id": "ISSUE-12",
+      "file": "docs/project-management/task-user-spec.md",
+      "line": 31,
+      "severity": "minor",
+      "requirement": "DAR-02",
+      "inDiff": false,
+      "message": "残留不可判定表述：R7「重置成功有明确反馈」「提示明确」没有可断言的文案或字段口径（architecture §6 虽定 { initialPassword, message }，但无 TC 断言 message 非空）；R1「空结果展示共 0 条且不渲染空行」属 DOM 展示，而 architecture §9 已声明 app.js 薄绑定无自动化覆盖，该验收点无法由 Agent 判定",
+      "suggestion": "改写为可断言口径（如未改密访问返回 403 且 message 含「改密」关键字、重置响应 message 非空且含初始密码）；R1 的展示要求改为「API 返回 total === 0 且 items 为空数组」，DOM 文案仅列人工核对项并在 test-plan §5 登记"
+    }
+  ],
+  "testResult": {
+    "command": "n/a (design review)",
+    "passed": true,
+    "summary": "设计阶段审查，无代码可执行：未运行测试。已核对文档间交叉引用与命令可用性（node v26.14.0 支持 --test-coverage-* 与 --experimental-test-coverage；根 .husky/commit-msg 强制 Conventional Commits；端口 3035 未在根 CLAUDE.md 端口表占用）"
+  },
+  "reviewer": {
+    "agent": "reviewer-subagent",
+    "model": "由平台配置决定",
+    "date": "2026-12-16"
+  }
+}
