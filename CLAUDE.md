@@ -220,7 +220,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `sid-iam-ci.yml` | sid-iam-testing-platform | SID IAM CI: code quality, unit tests, integration |
 | `sql-testing-demo-ci.yml` | sql-testing-demo | SQL Testing Demo CI: ruff format → unit tests → integration tests (32 tests) |
 | `ivi-integration-ci.yml` | ivi-integration-lab | IVI Integration Lab CI: lint → unit tests (43) → smoke → integration → regression (65 tests total, Python 3.11/3.12 matrix) |
-| `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Diagnostics Log Triage CI: code quality ∥ unit tests (163, coverage ≥ 85%) → integration (eval thresholds + adversarial) → demo (Python 3.11/3.12 matrix) |
+| `diag-log-triage-ci.yml` | diagnostics-log-triage-lab | Diagnostics Log Triage CI: code quality ∥ unit tests (163, coverage ≥ 85%) → integration (eval thresholds + adversarial) → demo (Python via .python-version) |
 | `av-testing-ci.yml` | av-testing-demo | AV Testing Demo CI: unit tests (19, bundled ffmpeg via imageio-ffmpeg) |
 | `llm-agent-tutorial-ci.yml` | llm-agent-tutorial | LLM Agent Tutorial CI: ruff → offline unit tests (42, coverage ≥ 80%), integration deselected, no secrets |
 | `llm-agent-integration.yml` | llm-agent-tutorial | LLM Agent Tutorial / Weekly Integration: real-LLM integration tests (2) weekly + manual, environment `llm-integration` (main only), failure → auto Issue |
