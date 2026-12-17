@@ -73,12 +73,31 @@ async function query() {
   }
 }
 
+async function loadTenants() {
+  const select = $('#login-tenant');
+  try {
+    const tenants = await api('/api/tenants');
+    select.replaceChildren(...tenants.map((tenant) => {
+      const option = document.createElement('option');
+      option.value = tenant.id;
+      option.textContent = tenant.name;
+      return option;
+    }));
+  } catch (error) {
+    $('#login-error').textContent = error.message;
+  }
+}
+
 async function login() {
   $('#login-error').textContent = '';
   try {
     const data = await api('/api/login', {
       method: 'POST',
-      body: { phone: $('#login-phone').value.trim(), password: $('#login-password').value },
+      body: {
+        tenantId: $('#login-tenant').value,
+        phone: $('#login-phone').value.trim(),
+        password: $('#login-password').value,
+      },
     });
     state.token = data.token;
     sessionStorage.setItem('dar-token', data.token);
@@ -109,6 +128,7 @@ function logout() {
   sessionStorage.removeItem('dar-token');
   state.token = null;
   showView('login');
+  void loadTenants();
 }
 
 $('#login-submit').addEventListener('click', login);
@@ -164,6 +184,7 @@ $('#modal-save').addEventListener('click', actions.saveModal);
 async function boot() {
   rerenderFilters(state.filters);
   if (!state.token) {
+    await loadTenants();
     showView('login');
     return;
   }
