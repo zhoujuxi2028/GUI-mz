@@ -11,7 +11,7 @@ import { PAGE_SIZES, WRITABLE_STATUSES, createValidator } from './validators.js'
 export function createUserService({ store, secret, initialPassword = 'Demo@2026' }) {
   const data = store.snapshot();
   const validatePayload = createValidator(data);
-  const { login, session, changePassword } = createAuth({ data, store, secret });
+  const { login, listTenants, session, changePassword } = createAuth({ data, store, secret });
 
   function requireFeature(viewer, feature) {
     if (!effectiveFeatures(data, viewer).includes(feature)) {
@@ -158,6 +158,7 @@ export function createUserService({ store, secret, initialPassword = 'Demo@2026'
 
   return {
     login,
+    listTenants,
     session,
     changePassword,
     list,
