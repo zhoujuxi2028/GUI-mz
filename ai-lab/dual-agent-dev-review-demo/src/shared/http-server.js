@@ -23,7 +23,11 @@ export function matchPath(pattern, pathname) {
     const seg = patternSegments[i];
     if (seg.startsWith(':')) {
       if (!pathSegments[i]) return null;
-      params[seg.slice(1)] = decodeURIComponent(pathSegments[i]);
+      try {
+        params[seg.slice(1)] = decodeURIComponent(pathSegments[i]);
+      } catch {
+        throw new ApiError(400, '非法路径参数');
+      }
     } else if (seg !== pathSegments[i]) {
       return null;
     }
