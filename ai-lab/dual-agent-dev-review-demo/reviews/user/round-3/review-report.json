@@ -1,0 +1,97 @@
+{
+  "round": 3,
+  "task": "user",
+  "base": "a5a28e80",
+  "head": "05453708",
+  "conclusion": "PASS_WITH_NOTES",
+  "requirements": [
+    {
+      "id": "R1",
+      "status": "PASS",
+      "note": "本轮 diff 未触碰；默认 id 升序/每页 10、空结果 total===0 且 items=[]、页码越界回第 1 页、pageSize 10/20/50 断言保持；rowActions 禁用/启用文案切换、isSensitive、confirmThen 确认桩拒绝不执行/接受才执行断言保持"
+    },
+    {
+      "id": "R2",
+      "status": "PASS",
+      "note": "本轮 diff 未触碰；多条件 AND、姓名/手机号包含匹配、条件变化与重置 requestInitiated=false、点击查询 requestInitiated=true 且回第 1 页断言保持"
+    },
+    {
+      "id": "R3",
+      "status": "PASS",
+      "note": "本轮 diff 未触碰；必填 400 带 fieldErrors（姓名/手机号/组织）、大陆 11 位正则、同租户手机号重复 409 且不写入、状态默认 ENABLED 断言保持"
+    },
+    {
+      "id": "R4",
+      "status": "PASS",
+      "note": "本轮 diff 未触碰；回显、手机号可改、与他人重复 409 且保持原值断言保持"
+    },
+    {
+      "id": "R5",
+      "status": "PASS",
+      "note": "orgId 必填与组织不存在 400 覆盖；Reviewer 本机探测编辑清空 orgId 返回 400（行为满足）；编辑清空组织的显式测试用例仍缺（不阻塞，round-1/2 同口径）"
+    },
+    {
+      "id": "R6",
+      "status": "PASS",
+      "note": "spec v5 验收全部通过：POST /api/login 入参 {tenantId, phone, password} 任一缺失（含空串、body 非对象）返回 400；按 tenantId+phone 定位，跨租户同号可分别登录各自账号（HTTP 与 service 双层用例，含错配租户/密码 401）；租户/用户不存在或密码错误统一 401「手机号或密码错误」；禁用/封存 403 文案含「禁用」「封存」，重新启用后可登录；GET /api/tenants 公开返回仅 id/name（Reviewer 独立探测确认）。round-2 ISSUE-2（major，issue #1083）已关闭；round-2 ISSUE-4（shared 畸形 % 编码）已由上游 #1095 修复，探测 /api/users/%zz → 400「非法路径参数」"
+    },
+    {
+      "id": "R7",
+      "status": "PASS",
+      "note": "重置返回初始密码且 message 含密码、旧 token 401、强制改密 403 含「改密」、改密清除标记后新密码可登录断言保持；新建用户 mustChangePassword:false 口径仍待人工确认（本轮 ISSUE-1）"
+    },
+    {
+      "id": "R8",
+      "status": "PASS",
+      "note": "DEPT / DEPT_AND_CHILD、跨租户不可见、SELF/ALL 按仅本人降级、读不可见 404/写不可见 403 断言保持；round-2 ISSUE-2 修复后 login 按租户定位，多租户登录歧义消除"
+    },
+    {
+      "id": "R9",
+      "status": "PASS",
+      "note": "六项功能点、有效权限=角色并集∩租户套餐、can/menuVisible 纯函数、无权限 403、按钮不渲染断言保持；本轮新观察 ISSUE-3（PUT 可改 status 的权限边界/SEALED 守卫口径，待人工确认，不构成验收失败）"
+    }
+  ],
+  "issues": [
+    {
+      "id": "ISSUE-1",
+      "file": "src/user/user-service.js",
+      "line": 88,
+      "severity": "minor",
+      "inDiff": false,
+      "requirement": "R7",
+      "message": "round-2 ISSUE-3 遗留（不在本轮修复范围）：create 新用户 mustChangePassword: false，管理员以固定初始密码创建的用户首次登录不会强制改密。",
+      "suggestion": "与项目所有者确认口径：若新建用户同样视为获得初始密码，create 置 mustChangePassword: true 并补用例。"
+    },
+    {
+      "id": "ISSUE-2",
+      "file": "src/user/user-service.js",
+      "line": 116,
+      "severity": "minor",
+      "inDiff": false,
+      "requirement": "R6",
+      "message": "round-2 ISSUE-6 遗留（不在本轮修复范围）：setStatus 由 DISABLED 改回 ENABLED 时未 bump tokenVersion，禁用前签发的旧 token 在重新启用后自动恢复可用（会话复活）；禁用期间访问已被 authenticate 状态校验阻断，非 blocker。",
+      "suggestion": "若要求状态变更即终止会话，在 setStatus 变更状态时 bump tokenVersion 并补「禁用→启用后旧 token 401」回归用例；否则在架构文档记录为设计选择。"
+    },
+    {
+      "id": "ISSUE-3",
+      "file": "src/user/user-service.js",
+      "line": 106,
+      "severity": "minor",
+      "inDiff": false,
+      "requirement": "R9",
+      "message": "本轮新发现（既有行为，不在本轮 diff）：PUT /api/users/:id 接受 status 字段并整体 Object.assign。探测确认：仅持 user:edit 的账号（seed 用户 4）调 setStatus 被 403 拦截，但经 PUT 改自身 status=DISABLED 成功，绕开 user:disable 功能点；且已封存（SEALED）用户可被 PUT 改回 ENABLED，与 setStatus 对 SEALED 返回 409 的守卫不一致。spec R3/R4 将状态列为新建/编辑弹窗字段，功能权限边界口径未明示，故列 minor 待人工确认。",
+      "suggestion": "人工确认口径：若状态变更应受 user:disable 保护，则 update 中校验 viewer 具 user:disable 才允许改 status（或无权时剔除该字段），且 SEALED 目标禁止经 PUT 变更状态（409）；若属有意设计，在 README/架构文档记录并按现状接受。"
+    }
+  ],
+  "testResult": {
+    "command": "node --test tests/user/ && node --test tests/ && npm run test:coverage",
+    "passed": true,
+    "summary": "Reviewer 2026-12-17 独立复跑：tests/user 43 passed / 0 failed；全量 91 passed / 0 failed；另以临时目录起服务独立探测 R6 边界（login 缺参/非对象 body、未知租户/用户、跨租户同号、GET /api/tenants 公开性、畸形 % 路径、PUT 改 status 与 SEALED 复活）",
+    "coverage": "全局 lines 89.27% / branches 91.92% / functions 94.87%；关键模块单文件全部达标（auth.js 100/100/100、user-service.js 99.42/93.10/100、routes.js 99.07/85.71/94.44、validators.js 96.23/97.62/100），覆盖率门禁通过"
+  },
+  "reviewer": {
+    "agent": "dual-agent-reviewer",
+    "model": "平台默认（不可按调用指定）",
+    "date": "2026-12-17"
+  }
+}
