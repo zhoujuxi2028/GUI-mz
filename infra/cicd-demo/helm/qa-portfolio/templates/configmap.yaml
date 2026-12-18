@@ -63,6 +63,17 @@ data:
 apiVersion: v1
 kind: ConfigMap
 metadata:
+  name: {{ include "qa-portfolio.fullname" . }}-postman-collection
+  labels:
+    {{- include "qa-portfolio.labels" . | nindent 4 }}
+    app.kubernetes.io/component: newman
+data:
+  api-collection.json: |
+{{ .Files.Get "files/api-collection.json" | indent 4 }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
   name: {{ include "qa-portfolio.fullname" . }}-nginx-config
   labels:
     {{- include "qa-portfolio.labels" . | nindent 4 }}
