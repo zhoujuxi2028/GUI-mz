@@ -42,9 +42,10 @@ cypress:
 newman:
   enabled: true
   image:
-    repository: qa-newman-demo
+    # 阿里云 ACR 个人版公开仓库（由 cicd-demo-deploy.yml 推送）
+    repository: crpi-4ksa24fauci3g3na.cn-hangzhou.personal.cr.aliyuncs.com/qa-portfolio/qa-newman-demo
     tag: "latest"
-    pullPolicy: Never  # Locally built image for demo
+    pullPolicy: IfNotPresent
   backoffLimit: 2
   ttlSecondsAfterFinished: 3600
   activeDeadlineSeconds: 300

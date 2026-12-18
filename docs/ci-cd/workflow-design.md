@@ -85,7 +85,7 @@ validate → api-tests
 
 ### 2.3 CICD Demo / Deploy Pipeline — `cicd-demo-deploy.yml`
 
-**用途：** 演示完整的 GitOps 部署流程：Helm 打包 → staging 部署 → 冒烟测试 → production 部署（需人工审批）。
+**用途：** 演示完整的 GitOps 部署流程：Helm 打包 → Newman 镜像推送 ACR → staging 部署 → 冒烟测试 → production 部署（需人工审批）。
 
 **触发条件：**
 
@@ -100,18 +100,20 @@ validate → api-tests
 
 ```
 build-and-package
-    ├── deploy-staging → smoke-test-staging
-    │                         └── deploy-production（需 production 环境审批）
-    └─────────────────────────────────────────────┘
-                         deploy-summary
+  └─ build-and-push-image
+       └─ deploy-staging (needs build-and-package + build-and-push-image)
+            └─ smoke-test-staging
+                 └─ deploy-production (needs build-and-package + build-and-push-image + smoke-test-staging，需 production 环境审批)
+deploy-summary (needs 全部前置 job)
 ```
 
 | Job | 环境 | 说明 |
 |---|---|---|
 | `build-and-package` | — | Helm lint、打包、SBOM 生成（Syft CycloneDX）|
-| `deploy-staging` | `staging` | Helm dry-run，渲染 staging 清单 |
+| `build-and-push-image` | — | 构建 Newman 镜像并推送阿里云 ACR 个人版（tag：commit SHA + latest；Secrets：`ACR_REGISTRY` / `ACR_USERNAME` / `ACR_PASSWORD`）|
+| `deploy-staging` | `staging` | Helm dry-run，渲染 staging 清单（`newman.image.tag` 绑定 commit SHA）|
 | `smoke-test-staging` | — | Newman 冒烟测试 |
-| `deploy-production` | `production` | 需 GitHub Environment 人工审批 |
+| `deploy-production` | `production` | 需 GitHub Environment 人工审批；渲染 production 清单（`newman.image.tag` 绑定 commit SHA）|
 | `deploy-summary` | — | 生成部署摘要 Markdown |
 
 ---

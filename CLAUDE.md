@@ -211,7 +211,7 @@ All workflows are in root `.github/workflows/` (GitHub ignores subdirectory work
 | `microservice-ci.yml` | microservice-testing-platform | Microservice Testing CI: code quality + unit/contract/integration/e2e/observability tests (138 tests) |
 | `robot-framework-ci.yml` | robot-framework-demo | Robot Framework / Pabot parallel + Selenium Grid + Rebot merge (9 tests) |
 | `cicd-demo-pr.yml` | cicd-demo | PR Gate: lint + unit/contract tests + Docker build + quick security scan |
-| `cicd-demo-deploy.yml` | cicd-demo | Deploy Pipeline: Helm package + SBOM → staging (auto) → smoke test → production (manual approval) |
+| `cicd-demo-deploy.yml` | cicd-demo | Deploy Pipeline: Helm package + SBOM + Newman image push to ACR → staging (auto) → smoke test → production (manual approval) |
 | `cicd-demo-terraform.yml` | cicd-demo | Terraform CI: fmt-check + validate + Trivy IaC security scan + tf-gate |
 | `k8s-ci.yml` | k8s-auto-testing-platform | K8S Testing CI: code quality, unit tests, integration |
 | `performance-ci.yml` | performance-testing-platform | Performance Testing CI: lint → unit + integration tests → k6 + JMeter smoke gate |

@@ -3,13 +3,14 @@ name: CICD Demo / Deploy Pipeline
 # Merge 到 main 后触发的部署流水线，展示 PR → Merge → Deploy 完整闭环。
 #
 # 流程：
-#   1. build-and-package  — Helm chart lint + package + SBOM 生成 + 上传 artifact
-#   2. deploy-staging      — 自动部署到 staging 环境（GitHub Environment: staging）
-#   3. smoke-test-staging  — staging 冒烟测试（Newman API 校验）
-#   4. deploy-production   — 手动审批部署到 production（GitHub Environment: production）
+#   1. build-and-package     — Helm chart lint + package + SBOM 生成 + 上传 artifact
+#   2. build-and-push-image  — 构建 Newman 镜像并推送 ACR 个人版（tag = commit SHA + latest）
+#   3. deploy-staging        — 自动部署到 staging 环境（GitHub Environment: staging）
+#   4. smoke-test-staging    — staging 冒烟测试（Newman API 校验）
+#   5. deploy-production     — 手动审批部署到 production（GitHub Environment: production）
 #
-# 注意：本流水线在 GitHub Actions runner 内做 dry-run 部署演示（helm template + kubectl --dry-run）
-#       真实集群部署应通过 ArgoCD（见 infra/cicd-demo/gitops/argocd/）或在 self-hosted runner 上配置 KUBECONFIG。
+# 注意：deploy-* 在 runner 内做 dry-run 部署演示（helm template），渲染时镜像 tag 绑定 commit SHA；
+#       真实集群部署由 ECS 上的 ArgoCD 同步 Helm chart 完成（见 infra/cicd-demo/gitops/argocd/）。
 
 on:
   push:
@@ -98,13 +99,49 @@ jobs:
           upload-artifact-retention: 90
 
   # ---------------------------------------------------------------------------
-  # Stage 2: Deploy to Staging —— 自动部署
+  # Stage 2: Build & Push Image —— 构建 Newman 镜像并推送阿里云 ACR 个人版
+  # ACR 个人版仅支持容器镜像（不支持 Helm Chart OCI 制品），故 Helm chart 仍走 Git 源；
+  # Secrets（仓库级）：ACR_REGISTRY / ACR_USERNAME / ACR_PASSWORD
+  # ---------------------------------------------------------------------------
+  build-and-push-image:
+    name: CICD Demo / Build & Push Image
+    runs-on: ubuntu-latest
+    needs: build-and-package
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Docker Buildx
+        uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+        with:
+          driver: docker
+
+      - name: Login to Aliyun ACR
+        uses: docker/login-action@v4
+        with:
+          registry: ${{ secrets.ACR_REGISTRY }}
+          username: ${{ secrets.ACR_USERNAME }}
+          password: ${{ secrets.ACR_PASSWORD }}
+
+      - name: Build and push Newman image
+        uses: docker/build-push-action@v7
+        with:
+          context: infra/cicd-demo
+          file: infra/cicd-demo/Dockerfile.newman
+          push: true
+          tags: |
+            ${{ secrets.ACR_REGISTRY }}/qa-portfolio/qa-newman-demo:${{ github.sha }}
+            ${{ secrets.ACR_REGISTRY }}/qa-portfolio/qa-newman-demo:latest
+
+  # ---------------------------------------------------------------------------
+  # Stage 3: Deploy to Staging —— 自动部署
   # GitHub Environment「staging」可选配置 secrets / variables / approval
   # ---------------------------------------------------------------------------
   deploy-staging:
     name: CICD Demo / Deploy Staging
     runs-on: ubuntu-latest
-    needs: build-and-package
+    needs: [build-and-package, build-and-push-image]
     timeout-minutes: 10
     environment:
       name: staging
@@ -129,6 +166,7 @@ jobs:
           helm template qa-portfolio "dist/${{ needs.build-and-package.outputs.chart_file }}" \
             -f helm/qa-portfolio/values-staging.yaml \
             --namespace qa-portfolio-staging \
+            --set newman.image.tag=${{ github.sha }} \
             > rendered/staging.yaml
           echo "Rendered $(wc -l < rendered/staging.yaml) lines for staging"
 
@@ -153,7 +191,7 @@ jobs:
           retention-days: 30
 
   # ---------------------------------------------------------------------------
-  # Stage 3: Staging Smoke Test —— staging 部署后的快速冒烟校验
+  # Stage 4: Staging Smoke Test —— staging 部署后的快速冒烟校验
   # 用 Newman 调用外部 API 校验，确保网络环境和核心断言正常
   # ---------------------------------------------------------------------------
   smoke-test-staging:
@@ -200,12 +238,12 @@ jobs:
           retention-days: 14
 
   # ---------------------------------------------------------------------------
-  # Stage 4: Deploy to Production —— 需 GitHub Environment「production」手动审批
+  # Stage 5: Deploy to Production —— 需 GitHub Environment「production」手动审批
   # ---------------------------------------------------------------------------
   deploy-production:
     name: CICD Demo / Deploy Production
     runs-on: ubuntu-latest
-    needs: [build-and-package, smoke-test-staging]
+    needs: [build-and-package, build-and-push-image, smoke-test-staging]
     if: ${{ github.event_name != 'workflow_dispatch' || inputs.skip_production != true }}
     timeout-minutes: 10
     environment:
@@ -231,6 +269,7 @@ jobs:
           helm template qa-portfolio "dist/${{ needs.build-and-package.outputs.chart_file }}" \
             -f helm/qa-portfolio/values-production.yaml \
             --namespace qa-portfolio \
+            --set newman.image.tag=${{ github.sha }} \
             > rendered/production.yaml
           echo "Rendered $(wc -l < rendered/production.yaml) lines for production"
 
@@ -255,13 +294,13 @@ jobs:
           retention-days: 90
 
   # ---------------------------------------------------------------------------
-  # Stage 5: Deploy Summary
+  # Stage 6: Deploy Summary
   # 不继承 workflow 级 working-directory，该 job 无需 checkout
   # ---------------------------------------------------------------------------
   deploy-summary:
     name: CICD Demo / Deploy Summary
     runs-on: ubuntu-latest
-    needs: [build-and-package, deploy-staging, smoke-test-staging, deploy-production]
+    needs: [build-and-package, build-and-push-image, deploy-staging, smoke-test-staging, deploy-production]
     if: always()
     timeout-minutes: 2
     defaults:
@@ -280,6 +319,7 @@ jobs:
             echo "| Stage | Result |"
             echo "|-------|--------|"
             echo "| Build & Package   | ${{ needs.build-and-package.result }} |"
+            echo "| Build & Push Image| ${{ needs.build-and-push-image.result }} |"
             echo "| Deploy Staging    | ${{ needs.deploy-staging.result }} |"
             echo "| Staging Smoke     | ${{ needs.smoke-test-staging.result }} |"
             echo "| Deploy Production | ${{ needs.deploy-production.result }} |"
