@@ -297,7 +297,7 @@ Total Pods: 30+
 | Workflow | Trigger | Purpose |
 |----------|---------|---------|
 | `cicd-demo-pr.yml` | PR to main (`cicd-demo/**`) | **PR Gate**: lint + unit/contract tests + Docker build + quick security scan (< 5 min) |
-| `cicd-demo-deploy.yml` | Push to main (`cicd-demo/**`), manual | **Deploy Pipeline**: Helm package → staging (auto) → production (manual approval) |
+| `cicd-demo-deploy.yml` | Push to main (`cicd-demo/**`), manual | **Deploy Pipeline**: Helm package → ACR image push → staging (auto) → production (manual approval) |
 | `docker-tests.yml` | Nightly (02:00 UTC), manual | Docker container regression tests (Cypress + Newman) |
 | `security-scan.yml` | Push/PR to main (`cicd-demo/**`), daily (03:00 UTC), manual | Trivy filesystem / Docker / IaC + npm audit → SARIF |
 
@@ -334,21 +334,25 @@ Total Pods: 30+
 ┌───────────────────────────────────────────────────────────────────────┐
 │  cicd-demo-deploy.yml (on: push to main)                              │
 │                                                                       │
-│   ┌──────────────────┐                                                │
-│   │ build-and-package│  (helm lint × 3 envs, helm package)            │
-│   └────────┬─────────┘                                                │
-│            ▼                                                          │
-│   ┌──────────────────┐                                                │
-│   │  deploy-staging  │  Environment: staging  (auto)                  │
-│   └────────┬─────────┘                                                │
-│            ▼                                                          │
-│   ┌──────────────────┐                                                │
-│   │ deploy-production│  Environment: production  (👤 manual approval) │
-│   └────────┬─────────┘                                                │
-│            ▼                                                          │
-│   ┌──────────────────┐                                                │
-│   │  deploy-summary  │  (写入 GITHUB_STEP_SUMMARY)                    │
-│   └──────────────────┘                                                │
+│   ┌──────────────────────┐                                            │
+│   │  build-and-package   │ (helm lint × 3 envs, helm package)         │
+│   └──────────┬───────────┘                                            │
+│              ▼                                                        │
+│   ┌──────────────────────┐                                            │
+│   │ build-and-push-image │ (Newman image → Aliyun ACR)                │
+│   └──────────┬───────────┘                                            │
+│              ▼                                                        │
+│   ┌──────────────────────┐                                            │
+│   │    deploy-staging    │ Env: staging (auto)                        │
+│   └──────────┬───────────┘                                            │
+│              ▼                                                        │
+│   ┌──────────────────────┐                                            │
+│   │  deploy-production   │ Env: production (👤 manual approval)       │
+│   └──────────┬───────────┘                                            │
+│              ▼                                                        │
+│   ┌──────────────────────┐                                            │
+│   │    deploy-summary    │ (写入 GITHUB_STEP_SUMMARY)                 │
+│   └──────────────────────┘                                            │
 └───────────────────────────────────────────────────────────────────────┘
 ```
 
@@ -382,10 +386,11 @@ flowchart TD
     subgraph DEP["🚀 Deploy Pipeline · cicd-demo-deploy.yml<br/>on: push → main"]
         direction TB
         Pkg["build-and-package<br/>helm lint × 3 envs + helm package"]
+        Img["build-and-push-image<br/>Newman image → Aliyun ACR"]
         Stg["deploy-staging<br/>🟢 Env: staging (auto)"]
         Prd["deploy-production<br/>🔒 Env: production (manual approval)"]
         Sum["deploy-summary<br/>GITHUB_STEP_SUMMARY"]
-        Pkg --> Stg --> Prd --> Sum
+        Pkg --> Img --> Stg --> Prd --> Sum
     end
 
     OpenPR --> Lint

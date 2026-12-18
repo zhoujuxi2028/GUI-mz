@@ -14,9 +14,9 @@ spec:
 
   source:
     repoURL: https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio.git
-    targetRevision: feature/devops-platform
+    targetRevision: main
     # Helm chart source (upgraded from raw K8s manifests)
-    path: cicd-demo/helm/qa-portfolio
+    path: infra/cicd-demo/helm/qa-portfolio
     helm:
       valueFiles:
         - values.yaml
