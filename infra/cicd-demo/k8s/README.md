@@ -57,7 +57,7 @@ The Kubernetes deployment provides:
 | File | Description |
 |------|-------------|
 | `namespace.yaml` | Creates `qa-portfolio` namespace |
-| `configmap.yaml` | Configuration for Cypress and Newman |
+| `configmap.yaml` | Configuration for Cypress and Newman (including the Postman collection) |
 | `pvc.yaml` | PersistentVolumeClaims for test results and cache |
 | `job-cypress.yaml` | Cypress E2E test job |
 | `job-newman.yaml` | Newman API test job |
@@ -164,6 +164,10 @@ data:
   CYPRESS_VIDEO: "true"
   NEWMAN_ENVIRONMENT: "staging"
 ```
+
+### Postman Collection (ConfigMap)
+
+The `postman-collection` ConfigMap in `configmap.yaml` embeds the collection from `postman/api-collection.json`, and `job-newman.yaml` mounts it as `/etc/newman/api-collection.json`. When the Postman collection changes, update both files together (`scripts/tests/k8s-manifests.test.js` checks they stay in sync).
 
 ### Resource Limits
 

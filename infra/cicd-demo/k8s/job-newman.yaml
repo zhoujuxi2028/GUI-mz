@@ -114,13 +114,17 @@ spec:
 
       # Volumes
       volumes:
-        # Postman collection (from ConfigMap or mounted from host)
+        # Postman collection from ConfigMap
         # Interview Talking Point:
         # "In production, collections would be stored in ConfigMaps or fetched from
         # version control. This keeps test definitions in Git for versioning and
         # auditability, following GitOps principles."
         - name: postman-config
-          emptyDir: {}  # Placeholder - would mount actual collection
+          configMap:
+            name: postman-collection
+            items:
+              - key: api-collection.json
+                path: api-collection.json
 
         # Newman environment from ConfigMap
         - name: newman-env

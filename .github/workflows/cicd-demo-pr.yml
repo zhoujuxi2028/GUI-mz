@@ -120,6 +120,9 @@ jobs:
       - name: Helm chart regression tests (PDEF-036)
         run: node --test scripts/tests/helm-chart.test.js
 
+      - name: Legacy k8s manifest regression tests (#1102)
+        run: node --test scripts/tests/k8s-manifests.test.js
+
   # ---------------------------------------------------------------------------
   # Job 3: Build —— Docker image 构建（不 push）
   # ---------------------------------------------------------------------------
