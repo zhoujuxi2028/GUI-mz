@@ -117,6 +117,9 @@ jobs:
       - name: Validate rendered Helm output
         run: /tmp/kubeconform -summary -ignore-missing-schemas -skip Ingress /tmp/helm-rendered.yaml
 
+      - name: Helm chart regression tests (PDEF-036)
+        run: node --test scripts/tests/helm-chart.test.js
+
   # ---------------------------------------------------------------------------
   # Job 3: Build —— Docker image 构建（不 push）
   # ---------------------------------------------------------------------------

@@ -71,7 +71,11 @@ spec:
               subPath: newman
       volumes:
         - name: postman-config
-          emptyDir: {}
+          configMap:
+            name: {{ include "qa-portfolio.fullname" . }}-postman-collection
+            items:
+              - key: api-collection.json
+                path: api-collection.json
         - name: newman-env
           configMap:
             name: {{ include "qa-portfolio.fullname" . }}-newman-env
