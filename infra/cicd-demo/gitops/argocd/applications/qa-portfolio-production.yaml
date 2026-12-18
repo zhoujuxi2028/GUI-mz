@@ -16,7 +16,7 @@ spec:
   project: qa-portfolio
 
   source:
-    repoURL: https://github.com/zhoujuxi2028/michael-zhou-qa-portfolio.git
+    repoURL: https://michaelqaportfolio-cn-hangzhou.devops.aliyuncs.com/codeup/zhoujuxi2028/michael-zhou-qa-portfolio.git
     targetRevision: main
     path: infra/cicd-demo/helm/qa-portfolio
     helm:
