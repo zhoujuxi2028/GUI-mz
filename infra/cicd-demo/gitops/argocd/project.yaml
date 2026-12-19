@@ -77,6 +77,8 @@ spec:
         - qa-portfolio
         - qa-portfolio-dev
         - qa-portfolio-staging
+      # 允许窗口外手动触发同步，自动同步仍受窗口限制
+      manualSync: true
 
     # Deny sync during maintenance window
     - kind: deny
