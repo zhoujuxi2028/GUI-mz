@@ -1,4 +1,4 @@
-cantools==45.3.1
+cantools==46.0.0
 scikit-learn==1.10.0
 fastapi==0.168.3
 uvicorn==0.58.0
