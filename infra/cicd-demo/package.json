@@ -49,7 +49,7 @@
     "eslint-plugin-cypress": "^7.3.0",
     "globals": "^17.15.0",
     "husky": "^9.1.7",
-    "lint-staged": "^17.7.0",
+    "lint-staged": "^17.7.1",
     "newman": "^6.2.3",
     "newman-reporter-htmlextra": "^1.23.0"
   },
