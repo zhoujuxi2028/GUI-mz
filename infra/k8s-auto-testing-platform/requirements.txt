@@ -16,7 +16,7 @@ requests==2.34.2
 locust==2.48.0
 
 # YAML Processing
-pyyaml==6.0.4
+pyyaml==6.0.5
 
 # Web Framework (for test app)
 fastapi==0.168.0
