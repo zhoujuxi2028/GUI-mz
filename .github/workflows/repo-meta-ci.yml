@@ -10,6 +10,7 @@ on:
       - '**/*.json'
       - '**/*.sh'
       - '**/*.bats'
+      - 'scripts/tests/test-dependabot-config.py'
       - '.github/**'
   push:
     branches: [main]
@@ -20,6 +21,7 @@ on:
       - '**/*.json'
       - '**/*.sh'
       - '**/*.bats'
+      - 'scripts/tests/test-dependabot-config.py'
       - '.github/**'
   workflow_dispatch:
 
