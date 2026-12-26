@@ -32,7 +32,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       # 零运行时依赖、无 package-lock.json，故不复用 setup-node-project（其 npm ci 会因缺 lockfile 失败）
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: Node.js 版本
@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - name: 审查报告 schema 与 md/json 一致性

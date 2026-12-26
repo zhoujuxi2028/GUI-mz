@@ -4,8 +4,7 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     labels:
       - "enhancement"
     commit-message:
@@ -19,91 +18,37 @@ updates:
         update-types:
           - "major"
 
-  # npm — root
+  # npm — root and project directories
   - package-ecosystem: "npm"
-    directory: "/"
+    directories:
+      - "/"
+      - "/infra/cicd-demo"
+      - "/projects/functional/playwright-demo"
+      - "/projects/platform/microservice-testing-platform"
+      - "/projects/functional/api-testing-demo"
+      - "/projects/functional/iwsva-cypress-e2e"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     labels:
       - "enhancement"
     commit-message:
-      prefix: "chore(root)"
+      prefix: "chore(npm)"
     groups:
       routine-updates:
         update-types:
           - "minor"
           - "patch"
+        group-by: "dependency-name"
       major-updates:
         update-types:
           - "major"
-
-  # npm — cicd-demo
-  - package-ecosystem: "npm"
-    directory: "/infra/cicd-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "cicd"
-    commit-message:
-      prefix: "chore(cicd-demo)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # npm — playwright-demo
-  - package-ecosystem: "npm"
-    directory: "/projects/functional/playwright-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "playwright"
-    commit-message:
-      prefix: "chore(playwright-demo)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # npm — microservice-testing-platform
-  - package-ecosystem: "npm"
-    directory: "/projects/platform/microservice-testing-platform"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "microservice"
-    commit-message:
-      prefix: "chore(microservice)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
+        group-by: "dependency-name"
 
   # npm — performance-testing-platform
   - package-ecosystem: "npm"
     directory: "/projects/platform/performance-testing-platform"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     labels:
       - "enhancement"
       - "performance-testing"
@@ -122,52 +67,11 @@ updates:
         update-types:
           - "major"
 
-  # npm — api-testing-demo
-  - package-ecosystem: "npm"
-    directory: "/projects/functional/api-testing-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "api-testing"
-    commit-message:
-      prefix: "chore(api-testing)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # npm — iwsva-cypress-e2e
-  - package-ecosystem: "npm"
-    directory: "/projects/functional/iwsva-cypress-e2e"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "cypress-e2e"
-    commit-message:
-      prefix: "chore(cypress)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
   # Terraform — cicd-demo
   - package-ecosystem: "terraform"
     directory: "/infra/cicd-demo/terraform"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     labels:
       - "enhancement"
       - "cicd"
@@ -182,338 +86,59 @@ updates:
         update-types:
           - "major"
 
-  # Docker — cicd-demo
+  # Docker — all project directories
   - package-ecosystem: "docker"
-    directory: "/infra/cicd-demo"
+    directories:
+      - "/infra/cicd-demo"
+      - "/infra/k8s-auto-testing-platform/app"
+      - "/projects/platform/microservice-testing-platform/services/inventory-service"
+      - "/projects/platform/microservice-testing-platform/services/order-service"
+      - "/projects/platform/microservice-testing-platform/services/payment-service"
+      - "/projects/platform/performance-testing-platform"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     labels:
       - "enhancement"
-      - "cicd"
     commit-message:
-      prefix: "chore(docker-cicd)"
+      prefix: "chore(docker)"
     groups:
       routine-updates:
         update-types:
           - "minor"
           - "patch"
+        group-by: "dependency-name"
       major-updates:
         update-types:
           - "major"
+        group-by: "dependency-name"
 
-  # Docker — k8s-auto-testing-platform
-  - package-ecosystem: "docker"
-    directory: "/infra/k8s-auto-testing-platform/app"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "k8s"
-    commit-message:
-      prefix: "chore(docker-k8s)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # Docker — microservice inventory-service
-  - package-ecosystem: "docker"
-    directory: "/projects/platform/microservice-testing-platform/services/inventory-service"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "microservice"
-    commit-message:
-      prefix: "chore(docker-microservice)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # Docker — microservice order-service
-  - package-ecosystem: "docker"
-    directory: "/projects/platform/microservice-testing-platform/services/order-service"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "microservice"
-    commit-message:
-      prefix: "chore(docker-microservice)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # Docker — microservice payment-service
-  - package-ecosystem: "docker"
-    directory: "/projects/platform/microservice-testing-platform/services/payment-service"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "microservice"
-    commit-message:
-      prefix: "chore(docker-microservice)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # Docker — performance-testing-platform
-  - package-ecosystem: "docker"
-    directory: "/projects/platform/performance-testing-platform"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "performance-testing"
-    commit-message:
-      prefix: "chore(docker-perf)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — ai-testing-platform
+  # pip — all project directories
   - package-ecosystem: "pip"
-    directory: "/ai-lab/ai-testing-platform"
+    directories:
+      - "/ai-lab/ai-testing-platform"
+      - "/infra/k8s-auto-testing-platform"
+      - "/infra/k8s-auto-testing-platform/app"
+      - "/projects/functional/robot-framework-demo"
+      - "/projects/security/security-testing-demo"
+      - "/projects/functional/selenium-demo"
+      - "/projects/platform/sid-iam-testing-platform"
+      - "/projects/database/sql-testing-demo"
+      - "/projects/automotive/ivi-integration-lab"
+      - "/projects/automotive/diagnostics-log-triage-lab"
+      - "/projects/multimedia/av-testing-demo"
     schedule:
-      interval: "weekly"
-      day: "monday"
+      interval: "monthly"
     labels:
       - "enhancement"
-      - "ai-testing"
     commit-message:
-      prefix: "chore(ai-testing)"
+      prefix: "chore(pip)"
     groups:
       routine-updates:
         update-types:
           - "minor"
           - "patch"
+        group-by: "dependency-name"
       major-updates:
         update-types:
           - "major"
-
-  # pip — k8s-auto-testing-platform (root)
-  - package-ecosystem: "pip"
-    directory: "/infra/k8s-auto-testing-platform"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "k8s"
-    commit-message:
-      prefix: "chore(k8s)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — k8s-auto-testing-platform (app)
-  - package-ecosystem: "pip"
-    directory: "/infra/k8s-auto-testing-platform/app"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "k8s"
-    commit-message:
-      prefix: "chore(k8s)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — robot-framework-demo
-  - package-ecosystem: "pip"
-    directory: "/projects/functional/robot-framework-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "robot-framework"
-    commit-message:
-      prefix: "chore(robot)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — security-testing-demo
-  - package-ecosystem: "pip"
-    directory: "/projects/security/security-testing-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "security-testing"
-    commit-message:
-      prefix: "chore(security)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — selenium-demo
-  - package-ecosystem: "pip"
-    directory: "/projects/functional/selenium-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "selenium"
-    commit-message:
-      prefix: "chore(selenium)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — sid-iam-testing-platform
-  - package-ecosystem: "pip"
-    directory: "/projects/platform/sid-iam-testing-platform"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-      - "sid-iam"
-    commit-message:
-      prefix: "chore(sid-iam)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — sql-testing-demo
-  - package-ecosystem: "pip"
-    directory: "/projects/database/sql-testing-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-    commit-message:
-      prefix: "chore(sql-testing)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — ivi-integration-lab
-  - package-ecosystem: "pip"
-    directory: "/projects/automotive/ivi-integration-lab"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-    commit-message:
-      prefix: "chore(ivi)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — diagnostics-log-triage-lab
-  - package-ecosystem: "pip"
-    directory: "/projects/automotive/diagnostics-log-triage-lab"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-    commit-message:
-      prefix: "chore(diag-lab)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
-
-  # pip — av-testing-demo
-  - package-ecosystem: "pip"
-    directory: "/projects/multimedia/av-testing-demo"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-    labels:
-      - "enhancement"
-    commit-message:
-      prefix: "chore(av-testing)"
-    groups:
-      routine-updates:
-        update-types:
-          - "minor"
-          - "patch"
-      major-updates:
-        update-types:
-          - "major"
+        group-by: "dependency-name"
