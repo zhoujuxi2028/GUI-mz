@@ -6,7 +6,7 @@ pytest-xdist==3.8.0
 allure-pytest==2.16.2
 
 # Web Framework (SSO mock service)
-fastapi==0.167.0
+fastapi==0.168.4
 uvicorn[standard]==0.56.0
 httpx==0.29.0
 

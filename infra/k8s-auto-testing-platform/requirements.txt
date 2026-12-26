@@ -19,7 +19,7 @@ locust==2.48.0
 pyyaml==6.0.4
 
 # Web Framework (for test app)
-fastapi==0.168.0
+fastapi==0.168.4
 uvicorn[standard]==0.56.0
 
 # Metrics and Monitoring
